@@ -17,6 +17,8 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - run: rm -f web/demo.html
+      - name: Cache-bust the app's own scripts (browsers load the new version right after each deploy)
+        run: sed -i -E 's#src="(config|rubric|pdf|app)\.js"#src="\1.js?v=${{ github.sha }}"#g' web/index.html
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with: { path: web }
