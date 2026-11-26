@@ -30,6 +30,6 @@ jobs:
             echo "::error::Add SUPABASE_ACCESS_TOKEN and SUPABASE_PROJECT_ID under Settings > Secrets and variables > Actions."; exit 1; fi
       - name: Set ALLOWED_ORIGIN
         if: ${{ vars.SITE_ORIGIN != '' }}
-        run: supabase secrets set ALLOWED_ORIGIN="$SITE_ORIGIN" --project-ref "$SUPABASE_PROJECT_ID"
+        run: supabase secrets set ALLOWED_ORIGIN="$SITE_ORIGIN" --remote="$SUPABASE_PROJECT_ID" --yes
       - name: Deploy read-handwriting
-        run: supabase functions deploy read-handwriting --project-ref "$SUPABASE_PROJECT_ID"
+        run: supabase functions deploy read-handwriting --remote="$SUPABASE_PROJECT_ID" --yes
