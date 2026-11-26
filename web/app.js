@@ -31,6 +31,7 @@ const logEv = (action, submission_id = null, detail = null) => sb.from("events")
 function render() {
   const v = (location.hash || "#student").slice(1).split("?")[0];
   document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + (["settings", "training", "mykeys"].includes(v) ? "staff" : v)));
+  $("#app").classList.toggle("slim", !["staff", "settings", "training"].includes(v));   // one-column pages sit centred
   ({ student, status, staff, settings, training, mykeys }[v] || student)();
 }
 window.addEventListener("hashchange", () => { S.open = S.goto || null; S.msg = S.gotoMsg || ""; S.goto = S.gotoMsg = null; render(); });
@@ -103,6 +104,7 @@ async function whoami() {
   return rows.length ? { email, name: rows[0].name, role: rows[0].role } : { email, role: null };
 }
 function signin(note = "") {
+  $("#app").classList.add("slim");
   $("#app").innerHTML = `<h1>Staff sign-in</h1><div class="card narrow">
     <p>Sign in with your Google account. What you can do comes from the course's staff list.</p>
     ${note ? `<p class="err">${esc(note)}</p>` : ""}

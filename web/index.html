@@ -13,13 +13,14 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Source Sans 3',system-ui,sans-serif;overflow-x:clip}
-header{background:var(--nv);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px max(4vw,16px)}
+header{background:var(--nv);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px calc(max(0px,(100% - 1240px) / 2) + max(4vw,16px))}
 header b{font-size:18px;margin-right:auto}
 nav{display:flex;gap:4px;flex-wrap:wrap}
 nav a{color:#D9CFC6;text-decoration:none;padding:10px 14px;border-radius:8px;font-weight:600}
 nav a.on{background:#2b3a50;color:#fff}
 .demo{background:var(--tint);padding:8px max(4vw,16px);font-size:14px}
 main{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 64px}
+main.slim{max-width:760px}main.slim .narrow{max-width:none}main.slim .mid{max-width:none}
 h1{font-size:32px;line-height:1.1;margin:0 0 6px}
 h2{font-size:22px;margin:0 0 10px}
 .mut{color:var(--mut)}.sm{font-size:14px}
