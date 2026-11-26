@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GradeRequest v1",
+  "type": "object",
+  "required": ["case_type", "parts"],
+  "properties": {
+    "report_id": {"type": ["string", "null"]},
+    "case_type": {"type": "string"},
+    "parts": {
+      "type": "object",
+      "propertyNames": {"enum": ["P1","P2","P3","P4","P5","P6","P7","P8"]},
+      "additionalProperties": {"type": "string"}
+    }
+  },
+  "additionalProperties": false
+}

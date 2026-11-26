@@ -1,0 +1,21 @@
+# Everything on one university server. Clone the three projects side by side:
+#   cp-report-app/  cp-grader-rule-based/  cp-grader-ml/
+# then run from cp-report-app:  HW_STAFF="coord:change-me:coordinator" docker compose up -d
+services:
+  grader-rule:
+    build: ../cp-grader-rule-based
+    environment: {ALLOW_ORIGINS: "*"}
+    expose: ["8001"]
+  # grader-ml:                     # add once a model is trained
+  #   build: ../cp-grader-ml
+  #   volumes: ["./models:/models:ro"]
+  #   expose: ["8002"]
+  app:                             # the alternative server app (hwapp), not the Supabase web app
+    build: .
+    ports: ["8080:8080"]
+    environment:
+      GRADERS: "rule_based=http://grader-rule:8001"   # add ",ml=http://grader-ml:8002"
+      HW_STAFF: "${HW_STAFF}"
+      HW_DATA_DIR: /data
+    volumes: ["./hwdata:/data"]
+    depends_on: [grader-rule]

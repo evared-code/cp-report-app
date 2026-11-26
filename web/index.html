@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>326501 Case Reports</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Sarabun:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm faculty system, clinical and plain
+   IDEA: the paper assessment form the lecturers already use, now on screen
+   PICTURE: the report page beside the grading form
+   COLOUR and TYPE: CAMT brown and navy on warm paper; Source Sans 3, Caveat for handwriting
+   LAYOUT: top bar with three views; working screen at the top */
+:root{color-scheme:light dark;--bg:light-dark(#FBFAF8,#15181d);--card:light-dark(#fff,#1e232a);--ink:light-dark(#2E2622,#ECE6E0);--mut:light-dark(#76675d,#a99d93);--line:light-dark(#E3DBD3,#343a43);--br:light-dark(#95561A,#d08a48);--nv:#172231;--tint:light-dark(#F6E9CF,#3a2f1f);--soft:light-dark(#F1EDE9,#262b33);--ok:light-dark(#3E6B3A,#8fc48a);--bad:light-dark(#8E2C24,#e58a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Source Sans 3',system-ui,sans-serif;overflow-x:clip}
+header{background:var(--nv);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px max(4vw,16px)}
+header b{font-size:18px;margin-right:auto}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:#D9CFC6;text-decoration:none;padding:10px 14px;border-radius:8px;font-weight:600}
+nav a.on{background:#2b3a50;color:#fff}
+.demo{background:var(--tint);padding:8px max(4vw,16px);font-size:14px}
+main{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 64px}
+h1{font-size:32px;line-height:1.1;margin:0 0 6px}
+h2{font-size:22px;margin:0 0 10px}
+.mut{color:var(--mut)}.sm{font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;width:100%}
+textarea{min-height:300px;font-size:15px;line-height:1.5}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--br);outline-offset:2px}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 18px;border-radius:8px;border:0;background:var(--br);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--br);border:1px solid var(--br)}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400}.check input{width:22px;height:22px;flex:none;margin-top:2px}
+.note{background:var(--tint);border-radius:10px;padding:10px 14px;margin:12px 0}
+.flash{color:var(--ok);font-weight:600}.err{color:var(--bad);font-weight:600}
+.code{font-size:34px;font-weight:700;letter-spacing:4px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.thumbs{display:grid;gap:10px}
+.thumbs img,.thumbs canvas{width:100%;border:1px solid var(--line);border-radius:10px;background:#fff}
+.file{padding:12px;border:1px dashed var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid var(--line)}
+th{background:var(--soft);font-size:14px}
+.pill{display:inline-block;padding:1px 10px;border-radius:20px;background:var(--soft);font-size:14px;white-space:nowrap}
+.pill.graded{background:light-dark(#DDEAD8,#29402a)}.pill.proposed{background:var(--tint)}
+.ai b{display:block}.finds{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--mut)}
+.lvl select{margin-bottom:6px}
+.changed{border-color:var(--br);box-shadow:0 0 0 2px var(--tint)}
+.stat{font-size:28px;font-weight:700}
+.switch{display:flex;align-items:center;gap:10px;font-weight:600}
+.switch input{width:46px;height:26px;accent-color:var(--br)}
+.total{font-size:20px;font-weight:700}
+.narrow{max-width:640px}.mid{max-width:860px}.between{justify-content:space-between;align-items:flex-start}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.stats .card{margin:0}
+a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;background:var(--br);color:#fff;text-decoration:none;font-weight:600}
+button.link{background:none;color:var(--br);min-height:0;padding:0;text-decoration:underline;font-weight:400}
+.nw{white-space:nowrap}.lead{font-size:19px;max-width:760px}
+.steps li{margin:6px 0}details{margin:6px 0}summary{cursor:pointer;font-weight:600;min-height:32px}
+textarea.part{min-height:90px;font-size:14px}h2{font-size:19px}
+a{color:var(--br)}button.google{display:inline-flex;gap:10px;align-items:center;background:#fff;color:#1f1f1f;border:1px solid #dadce0}.right{text-align:right}
+label .lab,.lab{display:block;font-weight:600;margin:14px 0 6px}.keybox{margin-top:14px;padding-top:8px;border-top:1px dashed #d8d2c6}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.readbox{margin-top:14px;padding-top:6px;border-top:1px solid var(--line)}.llm{border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.grid3{display:grid;grid-template-columns:2fr 1.5fr 1fr;gap:0 16px}code{background:var(--soft);padding:1px 5px;border-radius:4px}
+@media(max-width:600px){.grid3{grid-template-columns:minmax(0,1fr)}.grid2{grid-template-columns:minmax(0,1fr)}}
+input[type=radio]{width:20px;height:20px;flex:none;margin-top:3px;accent-color:var(--br)}
+@media(max-width:600px){.stats{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){h1{font-size:26px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0}}
+</style></head><body>
+<header><b>326501 Case reports</b><nav id="nav"><a href="#student">Submit</a><a href="#status">Status</a><a href="#staff">Staff</a></nav></header>
+<main id="app"></main>
+<script src="lib/supabase.js"></script>
+<script src="lib/jspdf.umd.min.js"></script>
+<script src="config.js"></script>
+<script src="rubric.js"></script>
+<script src="pdf.js"></script>
+<script src="app.js"></script>
+</body></html>

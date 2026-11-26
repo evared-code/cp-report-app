@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GradeResponse v1",
+  "type": "object",
+  "required": ["grader", "parts"],
+  "properties": {
+    "grader": {"type": "object", "required": ["name","version","kind"],
+      "properties": {"name": {"type": "string"}, "version": {"type": "string"}, "kind": {"enum": ["rule_based","ml","llm_assisted"]}}},
+    "report_id": {"type": ["string","null"]},
+    "parts": {"type": "object", "additionalProperties": {
+      "type": "object", "required": ["level","basis"],
+      "properties": {
+        "level": {"enum": [0,25,50,75,100,null]},
+        "basis": {"type": "string"},
+        "findings": {"type": "array", "items": {"type": "object"}},
+        "confidence": {"type": ["number","null"]}
+      }}},
+    "warnings": {"type": "array", "items": {"type": "string"}}
+  }
+}

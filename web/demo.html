@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>326501 Case Reports</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Caveat:wght@500&family=Sarabun:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm faculty system, clinical and plain
+   IDEA: the paper assessment form the lecturers already use, now on screen
+   PICTURE: the report page beside the grading form
+   COLOUR and TYPE: CAMT brown and navy on warm paper; Source Sans 3, Caveat for handwriting
+   LAYOUT: top bar with three views; working screen at the top */
+:root{color-scheme:light dark;--bg:light-dark(#FBFAF8,#15181d);--card:light-dark(#fff,#1e232a);--ink:light-dark(#2E2622,#ECE6E0);--mut:light-dark(#76675d,#a99d93);--line:light-dark(#E3DBD3,#343a43);--br:light-dark(#95561A,#d08a48);--nv:#172231;--tint:light-dark(#F6E9CF,#3a2f1f);--soft:light-dark(#F1EDE9,#262b33);--ok:light-dark(#3E6B3A,#8fc48a);--bad:light-dark(#8E2C24,#e58a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Source Sans 3',system-ui,sans-serif;overflow-x:clip}
+header{background:var(--nv);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px max(4vw,16px)}
+header b{font-size:18px;margin-right:auto}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:#D9CFC6;text-decoration:none;padding:10px 14px;border-radius:8px;font-weight:600}
+nav a.on{background:#2b3a50;color:#fff}
+.demo{background:var(--tint);padding:8px max(4vw,16px);font-size:14px}
+main{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 64px}
+h1{font-size:32px;line-height:1.1;margin:0 0 6px}
+h2{font-size:22px;margin:0 0 10px}
+.mut{color:var(--mut)}.sm{font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;width:100%}
+textarea{min-height:300px;font-size:15px;line-height:1.5}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--br);outline-offset:2px}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 18px;border-radius:8px;border:0;background:var(--br);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--br);border:1px solid var(--br)}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400}.check input{width:22px;height:22px;flex:none;margin-top:2px}
+.note{background:var(--tint);border-radius:10px;padding:10px 14px;margin:12px 0}
+.flash{color:var(--ok);font-weight:600}.err{color:var(--bad);font-weight:600}
+.code{font-size:34px;font-weight:700;letter-spacing:4px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.thumbs{display:grid;gap:10px}
+.thumbs img,.thumbs canvas{width:100%;border:1px solid var(--line);border-radius:10px;background:#fff}
+.file{padding:12px;border:1px dashed var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid var(--line)}
+th{background:var(--soft);font-size:14px}
+.pill{display:inline-block;padding:1px 10px;border-radius:20px;background:var(--soft);font-size:14px;white-space:nowrap}
+.pill.graded{background:light-dark(#DDEAD8,#29402a)}.pill.proposed{background:var(--tint)}
+.ai b{display:block}.finds{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--mut)}
+.lvl select{margin-bottom:6px}
+.changed{border-color:var(--br);box-shadow:0 0 0 2px var(--tint)}
+.stat{font-size:28px;font-weight:700}
+.switch{display:flex;align-items:center;gap:10px;font-weight:600}
+.switch input{width:46px;height:26px;accent-color:var(--br)}
+.total{font-size:20px;font-weight:700}
+.narrow{max-width:640px}.mid{max-width:860px}.between{justify-content:space-between;align-items:flex-start}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.stats .card{margin:0}
+a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;background:var(--br);color:#fff;text-decoration:none;font-weight:600}
+button.link{background:none;color:var(--br);min-height:0;padding:0;text-decoration:underline;font-weight:400}
+.nw{white-space:nowrap}.lead{font-size:19px;max-width:760px}
+.steps li{margin:6px 0}details{margin:6px 0}summary{cursor:pointer;font-weight:600;min-height:32px}
+textarea.part{min-height:90px;font-size:14px}h2{font-size:19px}
+a{color:var(--br)}button.google{display:inline-flex;gap:10px;align-items:center;background:#fff;color:#1f1f1f;border:1px solid #dadce0}.right{text-align:right}
+label .lab,.lab{display:block;font-weight:600;margin:14px 0 6px}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.readbox{margin-top:14px;padding-top:6px;border-top:1px solid var(--line)}.llm{border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}}
+input[type=radio]{width:20px;height:20px;flex:none;margin-top:3px;accent-color:var(--br)}
+@media(max-width:600px){.stats{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){h1{font-size:26px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0}}
+</style></head><body>
+<header><b>326501 Case reports</b><nav id="nav"><a href="#student">Submit</a><a href="#status">Status</a><a href="#lecturer">Staff</a></nav></header>
+<div class="demo">Demo: everything runs in this browser tab and is gone when you reload. Nothing is uploaded. Real reports go only to the system on the university's own server. Sample reports are synthetic.</div>
+<main id="app"></main>
+<script src="lib/jspdf.umd.min.js"></script>
+<script>const D={"NODE_PATTERNS": {"P1.F01": ["\\bairway\\b", "\\bpatent\\b", "\\bstridor\\b", "\\bcan talk\\b", "\\bA\\s*:"], "P1.F02": ["\\bbreathing\\b", "\\bRR\\b", "respiratory rate", "\\bspo2\\b", "\\bsao2\\b", "work of breath", "accessory muscle"], "P1.F03": ["\\bcirculation\\b", "\\bBP\\b", "blood pressure", "\\bPR\\b", "\\bHR\\b", "pulse", "\\bCRT\\b", "capillary refill", "perfusion"], "P1.F04": ["\\bdisability\\b", "\\bGCS\\b", "consciousness", "\\bpupil", "\\balert\\b", "\\bAVPU\\b"], "P1.F05": ["\\bexposure\\b", "\\btemperature\\b", "\\bBT\\b", "\\bfever\\b"], "P1.S01": ["\\bstable\\b", "\\bunstable\\b", "\\bshock\\b", "hemodynamic", "haemodynamic"], "P1.A01": ["\\bmonitor", "cardiac monitor", "\\bEKG monitor", "continuous"], "P1.A02": ["\\bIV access\\b", "\\bIV fluid", "\\bfluid resuscitation", "oxygen", "\\bO2\\b", "cannula", "\\bmask\\b", "intubat", "defibrillat", "cardiovers"], "P1.A03": ["reassess", "re-assess", "after (?:treatment|O2|oxygen|fluid)", "\\bresponse\\b", "improved"], "P2.F01": ["\\bonset\\b", "\\bsudden", "\\bgradual", "\\bfor \\d+\\s*(?:min|minute|hour|hr|day)", "\\bduration\\b", "\\bprogress"], "P2.F02": ["exertion", "\\bat rest\\b", "positional", "pleuritic", "relieved", "aggravat", "worse (?:with|on|when)", "better (?:with|on|when)"], "P2.F03": ["pressure", "heaviness", "\\btight", "pleuritic", "\\bsharp\\b", "tearing", "ripping", "burning", "squeez", "stabbing", "character"], "P2.F04": ["(?:right|left)[- ]sided", "cent(?:er|re) of (?:the )?chest", "\\bcentral\\b", "substernal", "retrosternal", "precordial", "radiat", "\\bto (?:the )?(?:left )?(?:arm|jaw|back|shoulder|neck)", "epigastr", "location"], "P2.F05": ["dyspn", "diaphore", "sweat", "nausea", "vomit", "syncope", "palpitat", "hemoptysis", "haemoptysis", "\\bcough", "\\bfever"], "P2.R01": ["\\bDM\\b", "diabet", "\\bHT\\b", "hypertension", "\\bDLP\\b", "dyslipid", "smok", "family history", "\\bCAD\\b", "\\bobes"], "P2.R02": ["\\bHT\\b", "hypertension", "marfan", "aortic (?:valve|aneurysm|disease)", "bicuspid", "uncontrolled hypertension", "connective tissue", "aortic surgery"], "P2.R03": ["\\bVTE\\b", "\\bDVT\\b", "previous (?:PE|clot)", "immobili", "recent surgery", "\\bOCP\\b", "oral contracept", "malignan", "cancer", "long[- ]haul|long flight", "pregnan"], "P2.R04": ["medication", "\\bdrug", "allerg", "anticoagul", "warfarin", "\\bDOAC\\b", "antiplatelet", "aspirin", "PDE5|sildenafil", "\\bCKD\\b", "bleeding history"], "P2.F06": ["heart sound", "\\bS1\\b", "\\bS3\\b", "murmur", "\\bJVP\\b", "pulses?\\b", "edema", "oedema", "pericardial rub"], "P2.F07": ["breath sound", "crepitation", "crackle", "wheez", "\\blungs?\\b", "\\bclear\\b"], "P2.F08": ["pulse (?:deficit|discrepan|difference)", "BP (?:difference|discrepan)", "both arms", "calf", "\\bDVT sign", "leg swelling"], "P2.F09": ["focal (?:neuro|deficit)", "motor (?:grade|power)", "weakness", "sensation", "\\bneuro(?:logic)? (?:exam|deficit)"], "P2.F10": ["chest wall", "tenderness", "\\brash\\b", "vesicle", "\\bbruis", "trauma"], "P3.S01": ["\\b\\d{2}[- ]?(?:year|yr|y/o|yo)", "(?:man|woman|male|female) (?:with|presenting)", "presented with", "problem list", "summary"], "P3.S02": ["hypox", "\\bshock\\b", "syncope", "arrhythm", "hypotension", "respiratory distress"], "P3.S03": ["underlying", "\\bknown case\\b", "history of", "comorbid", "\\bc/?\\s?underlying"], "P3.S04": ["\\b1[.)]\\s", "priorit", "most (?:urgent|important|dangerous)", "first"], "P4.H01": ["\\bACS\\b", "acute coronary", "\\bSTEMI\\b", "\\bNSTEMI\\b", "\\bNSTE-?ACS\\b", "unstable angina", "myocardial infarction", "\\bMI\\b"], "P4.H02": ["\\bAAS\\b", "aortic dissection", "acute aortic", "dissecting"], "P4.H03": ["\\bPE\\b", "pulmonary embol"], "P4.H04": ["pneumothorax", "\\bPTX\\b"], "P4.H05": ["pericarditis", "tamponade", "pericardial effusion"], "P4.H06": ["esophageal rupture", "oesophageal rupture", "boerhaave"], "P4.H07": ["pneumonia", "arrhythm", "heart failure", "\\bCHF\\b", "\\bGERD\\b", "reflux", "musculoskeletal", "costochondritis", "anxiety", "panic", "zoster", "peptic"], "P4.S01": ["most likely", "less likely", "\\bunlikely\\b", "priorit", "\\brule out\\b", "must exclude", "life-threatening", "\\bfirst\\b"], "P5.A01": ["\\bECG\\b", "\\bEKG\\b", "12-lead"], "P5.F01": ["ST[- ](?:elevation|depression|segment|change)", "T[- ]wave", "sinus rhythm", "\\bAF\\b", "atrial fibrillation", "\\bLBBB\\b", "\\bRBBB\\b", "\\bQ wave", "normal ECG|ECG (?:was )?normal|unremarkable ECG", "\\brate\\b"], "P5.A02": ["troponin", "\\bhs-?cTn", "\\bcTn[IT]?\\b", "cardiac enzyme"], "P5.F02": ["troponin (?:was |is )?(?:\\d|elevat|raised|negative|positive|normal|rise|rising)", "\\bdelta\\b", "serial troponin", "(?:0|1|2|3)[- ]?h(?:ou)?r? troponin"], "P5.A03": ["\\bCXR\\b", "chest (?:x-?ray|radiograph|film)"], "P5.A04": ["\\bCTA\\b", "CT angiogra", "\\bADD-?RS\\b", "aortic imaging", "\\bTEE\\b", "mediastin", "risk (?:assessment|score)", "pulse (?:deficit|discrepan)|equal in both arms"], "P5.A05": ["\\bWells\\b", "\\bPERC\\b", "d-?dimer", "\\bCTPA\\b", "V/Q"], "P5.A06": ["\\bPOCUS\\b", "\\becho", "ultrasound", "\\bFOCUS\\b", "B-?line"], "P5.A07": ["\\bCBC\\b", "electrolyte", "\\bBUN\\b", "creatinine", "\\bABG\\b", "\\bVBG\\b", "lactate", "\\bLFT\\b", "lipase", "coagulation", "\\bPT\\b|\\bINR\\b"], "P5.S01": ["(?:showed|confirmed|revealed|demonstrated) .{0,40}(?:embol|dissection|infarct|pneumothorax|effusion|NSTEMI|STEMI)", "(?:support|confirm|consistent with|suggest)s?(?:ing)? (?:the )?(?:diagnosis|ACS|NSTEMI|STEMI|MI|PE|dissection)", "(?:therefore|thus|so) (?:the )?(?:diagnosis|working diagnosis)", "updated", "rule[sd]? out", "less likely after", "diagnosis (?:is|was) (?:changed|revised)"], "P6.A01": ["oxygen", "\\bO2\\b", "\\bIV\\b", "analges", "morphine", "fentanyl", "fluid", "vasopress"], "P6.A02": ["aspirin", "\\bASA\\b", "clopidogrel", "ticagrelor", "heparin", "\\bUFH\\b", "enoxaparin", "nitroglycerin", "\\bNTG\\b", "isosorbide", "PCI", "thromboly", "beta[- ]?blocker", "esmolol", "anticoagul", "chest tube|needle decompression", "pericardiocentesis"], "P6.S01": ["contraindicat", "no (?:active )?bleeding", "allerg", "\\bcaution\\b", "before giving", "check(?:ed)? (?:for )?(?:bleeding|BP)", "PDE5|sildenafil", "right ventricular infarct|RV infarct"], "P6.F01": ["pain (?:score )?(?:decreased|improved|relieved|reduced)", "after (?:treatment|NTG|nitroglycerin|morphine|aspirin)", "\\bresponse\\b", "repeat(?:ed)? (?:ECG|vital)"], "P6.A03": ["reassess", "re-assess", "repeat(?:ed)? (?:ECG|vital|exam)"], "P6.A04": ["escalat", "de-?escalat", "continue[ds]?\\b", "(?:add|added|switch|stop|stopped)"], "P7.S01": ["(?:final|working) diagnosis", "diagnosis (?:is|was)", "diagnosed (?:as|with)"], "P7.S02": ["uncertain", "cannot (?:be )?(?:rule|exclude)", "not yet (?:excluded|ruled out)", "pending", "still possible"], "P7.S03": ["\\bstable\\b", "\\bunstable\\b", "high[- ]risk", "low[- ]risk", "\\bHEART score", "\\bTIMI\\b", "\\bGRACE\\b"], "P7.A01": ["\\badmi[st]", "\\bdischarge", "\\bICU\\b", "\\bCCU\\b", "\\bward\\b", "\\bobserv", "\\btransfer", "refer", "cath(?:eter)? lab"], "P7.A02": ["consult", "cardiolog", "\\bCAG\\b", "angiogra", "\\bPCI\\b", "surgery|surgeon", "inpatient", "further (?:work-?up|investigation)", "for (?:anticoagulation|treatment|observation|monitoring)"], "P7.A03": ["follow[- ]?up", "\\bOPD\\b", "appointment", "clinic"], "P8.A01": ["explain", "inform(?:ed)? (?:the )?patient", "told (?:the )?patient", "diagnosis to"], "P8.A02": ["medication", "\\bdrug", "side effect", "adverse", "how to take", "compliance|adherence"], "P8.A03": ["smok", "diet", "exercise", "weight", "lifestyle", "risk factor"], "P8.A04": ["follow[- ]?up", "appointment", "come back on", "\\bOPD\\b"], "P8.A05": ["return (?:to|if|immediately)", "come back (?:if|when|immediately)", "warning sign", "red flag", "seek (?:medical|immediate)", "call 1669|emergency (?:number|service)"]}, "PART_HEADINGS": {"P1": ["primary (?:assessment|survey)", "initial assessment", "stabili[sz]ation"], "P2": ["present illness", "history of present", "past (?:medical )?history", "physical exam", "\\bPE\\s*:"], "P3": ["problem list", "problem representation"], "P4": ["emergency approach", "provisional diagnosis", "differential diagnos", "\\bDDx\\b"], "P5": ["investigation", "\\blab(?:oratory)?\\b.*result", "work-?up"], "P6": ["(?:ER|emergency room) (?:treatment|management)", "\\btreatment\\b", "management in (?:the )?ER"], "P7": ["disposition", "further management", "follow[- ]?up plan"], "P8": ["patient education", "education", "advice"]}, "NEGATION_CUES": "\\b(?:no|not|without|absent|absence of|denie[sd]|negative for|free of|non-)\\b", "HYPOTHESIS_ACTIVATES": {"P4.H01": ["P2.R01", "P5.A02"], "P4.H02": ["P2.R02", "P2.F08", "P2.F09", "P5.A04"], "P4.H03": ["P2.R03", "P2.F08", "P5.A05"], "P4.H04": ["P5.A03"], "P4.H05": ["P5.A06"], "P4.H06": ["P5.A03"]}, "HIGH_RISK": {"P4.H01": "ACS", "P4.H02": "AAS", "P4.H03": "PE", "P4.H05": "tamponade", "P4.H06": "esophageal rupture"}, "OMISSION_SEVERITY": {"P1.S01": ["UNSAFE_OMISSION", "Major"], "P5.A01": ["UNSAFE_OMISSION", "Critical"], "P5.A04": ["UNSAFE_OMISSION", "Major"], "P5.A05": ["OMISSION", "Major"], "P5.A02": ["OMISSION", "Major"], "P7.A01": ["OMISSION", "Major"], "P8.A05": ["UNSAFE_OMISSION", "Major"], "P4.S01": ["OMISSION", "Major"], "P3.S01": ["OMISSION", "Major"], "P4.H01": ["UNSAFE_OMISSION", "Major"], "P4.H02": ["UNSAFE_OMISSION", "Major"], "P4.H03": ["UNSAFE_OMISSION", "Major"], "P4.H05": ["UNSAFE_OMISSION", "Major"], "P4.H06": ["UNSAFE_OMISSION", "Major"]}, "LEVEL_NAMES": {"0": "No data", "25": "Unsatisfactory", "50": "Borderline", "75": "Very satisfactory", "100": "Outstanding"}, "KM": {"map_version": "CP-v0.3", "status": "DRAFT - not expert-validated. Severities provisional. Do not use for real grades without lecturer review.", "scope": "Reports beginning with a chest-pain presentation, any final diagnosis. Parts 1-8; Part 9 (Language) outside the map.", "parts": {"P1": {"title": "Primary Assessment, Stabilization & Monitoring", "construct": "Can the student recognize immediate instability, identify life-threatening physiological problems, and initiate appropriate stabilization before pursuing diagnosis?"}, "P2": {"title": "Present Illness, Past History & Physical Examination", "construct": "Can the student collect discriminating information that changes the probability of important diagnoses?"}, "P3": {"title": "Problem List / Problem Representation", "construct": "Can the student transform raw information into clinically meaningful and prioritized problems?"}, "P4": {"title": "Emergency Approach, Provisional Diagnosis & Differential Diagnosis", "construct": "Can the student generate, prioritize and justify an emergency differential diagnosis from the patient’s actual findings?"}, "P5": {"title": "Investigation & Interpretation", "construct": "Can the student select investigations based on clinical hypotheses, interpret results correctly, and update diagnostic reasoning?"}, "P6": {"title": "Emergency Room Treatment & Reassessment", "construct": "Can the student deliver safe, diagnosis- and severity-directed emergency treatment and reassess the patient?"}, "P7": {"title": "Disposition, Follow-up & Further Management", "construct": "Can the student integrate diagnosis, risk, treatment response and remaining uncertainty into a safe disposition plan?"}, "P8": {"title": "Patient Education / Disease Control", "construct": "Can the student translate the clinical assessment and disposition into patient-specific, actionable and safe advice?"}}, "rubric_weights": {"P1": 15, "P2": 10, "P3": 5, "P4": 25, "P5": 10, "P6": 15, "P7": 10, "P8": 5, "P9": 5}, "nodes": [{"id": "P1.F01", "type": "F", "concept": "Airway status", "requirement": "Core", "trigger": "Chest pain encounter", "expected_evidence": "Airway patency / compromise appropriately identified", "part": "P1"}, {"id": "P1.F02", "type": "F", "concept": "Respiratory status", "requirement": "Core", "trigger": "Chest pain encounter", "expected_evidence": "RR, oxygenation, work of breathing and relevant examination interpreted", "part": "P1"}, {"id": "P1.F03", "type": "F", "concept": "Circulatory status", "requirement": "Core", "trigger": "Chest pain encounter", "expected_evidence": "HR, BP, perfusion and relevant pulses interpreted", "part": "P1"}, {"id": "P1.F04", "type": "F", "concept": "Neurologic status", "requirement": "Core", "trigger": "Chest pain encounter", "expected_evidence": "Mental status; focused neurologic abnormality recognized when present", "part": "P1"}, {"id": "P1.F05", "type": "F", "concept": "Exposure / immediate findings", "requirement": "Core", "trigger": "Chest pain encounter", "expected_evidence": "Temperature and immediately relevant trauma/skin/visible findings", "part": "P1"}, {"id": "P1.S01", "type": "S", "concept": "Overall stability", "requirement": "Core", "trigger": "P1.F01–F05", "expected_evidence": "Stable vs unstable state synthesized from physiology", "part": "P1"}, {"id": "P1.A01", "type": "A", "concept": "Monitoring", "requirement": "Core", "trigger": "Chest pain encounter", "expected_evidence": "Appropriate monitoring documented; intensity/type adapted to clinical risk and severity", "part": "P1"}, {"id": "P1.A02", "type": "A", "concept": "Immediate stabilization", "requirement": "Conditional", "trigger": "Physiologic abnormality requiring correction", "expected_evidence": "Intervention linked to actual physiologic abnormality", "part": "P1"}, {"id": "P1.A03", "type": "A", "concept": "Reassessment", "requirement": "Conditional", "trigger": "Initial instability OR clinically meaningful intervention OR evolving symptoms/clinical state", "expected_evidence": "Response documented and used to determine next action", "part": "P1"}, {"id": "P2.F01", "type": "F", "concept": "Onset / time course", "requirement": "Core", "trigger": "Chest pain", "expected_evidence": "Onset, sudden/gradual, maximal at onset, duration/progression as relevant", "part": "P2"}, {"id": "P2.F02", "type": "F", "concept": "Provocation / relieving factors", "requirement": "Core", "trigger": "Chest pain", "expected_evidence": "Exertional, positional, pleuritic, movement/meal/rest relation as appropriate", "part": "P2"}, {"id": "P2.F03", "type": "F", "concept": "Pain character", "requirement": "Core", "trigger": "Chest pain", "expected_evidence": "Pressure/heaviness, sharp/pleuritic, tearing, burning etc. interpreted in context", "part": "P2"}, {"id": "P2.F04", "type": "F", "concept": "Location / radiation", "requirement": "Core", "trigger": "Chest pain", "expected_evidence": "Substernal/precordial, arm/jaw/back/epigastrium etc.", "part": "P2"}, {"id": "P2.F05", "type": "F", "concept": "Associated symptoms", "requirement": "Core", "trigger": "Chest pain", "expected_evidence": "Dyspnea, diaphoresis, nausea, syncope, palpitation, hemoptysis, fever/cough, neurologic symptoms as relevant", "part": "P2"}, {"id": "P2.R01", "type": "R", "concept": "ACS risk context", "requirement": "Conditional", "trigger": "ACS plausible / considered", "expected_evidence": "Relevant cardiovascular risk factors", "part": "P2"}, {"id": "P2.R02", "type": "R", "concept": "AAS risk context", "requirement": "Conditional", "trigger": "AAS plausible / considered", "expected_evidence": "Relevant aortic risk factors", "part": "P2"}, {"id": "P2.R03", "type": "R", "concept": "PE risk context", "requirement": "Conditional", "trigger": "PE plausible / considered", "expected_evidence": "Relevant VTE risk factors", "part": "P2"}, {"id": "P2.R04", "type": "R", "concept": "Treatment-modifying history", "requirement": "Conditional", "trigger": "Relevant to planned therapy", "expected_evidence": "Medication, antithrombotic, allergy, cardiac/pulmonary disease, substance context", "part": "P2"}, {"id": "P2.F06", "type": "F", "concept": "Focused cardiovascular examination", "requirement": "Core/Conditional", "trigger": "Cardiac/AAS/HF hypothesis", "expected_evidence": "Heart, murmur, JVP, pulses/perfusion/HF findings as relevant", "part": "P2"}, {"id": "P2.F07", "type": "F", "concept": "Focused respiratory examination", "requirement": "Core/Conditional", "trigger": "Pulmonary hypothesis / chest pain", "expected_evidence": "Breath sounds, crackles, asymmetry and distress", "part": "P2"}, {"id": "P2.F08", "type": "F", "concept": "Vascular / extremity examination", "requirement": "Conditional", "trigger": "AAS or PE plausible / considered", "expected_evidence": "Pulse discrepancy or DVT findings when relevant", "part": "P2"}, {"id": "P2.F09", "type": "F", "concept": "Neurologic examination", "requirement": "Conditional", "trigger": "AAS/neurologic concern", "expected_evidence": "Focal deficit assessed when relevant", "part": "P2"}, {"id": "P2.F10", "type": "F", "concept": "Chest wall / skin examination", "requirement": "Conditional", "trigger": "Musculoskeletal/trauma/zoster plausible", "expected_evidence": "Tenderness, trauma or rash when relevant", "part": "P2"}, {"id": "P3.S01", "type": "S", "concept": "Principal problem representation", "requirement": "Core", "trigger": "P1–P2 findings available", "expected_evidence": "Who + acuity + syndrome + key discriminators + stability/risk context", "part": "P3"}, {"id": "P3.S02", "type": "S", "concept": "Associated active problems", "requirement": "Conditional", "trigger": "Important associated abnormality present", "expected_evidence": "Shock, hypoxemia, syncope, arrhythmia etc. explicitly represented", "part": "P3"}, {"id": "P3.S03", "type": "S", "concept": "Relevant background problems", "requirement": "Conditional", "trigger": "Background affects diagnosis/management", "expected_evidence": "Only relevant comorbidities/risk context carried forward", "part": "P3"}, {"id": "P3.S04", "type": "S", "concept": "Problem prioritization", "requirement": "Core", "trigger": "Multiple problems", "expected_evidence": "Dangerous acute problems prioritized over minor/chronic problems", "part": "P3"}, {"id": "P4.H01", "type": "H", "concept": "Acute coronary syndrome", "requirement": "Conditional/core for compatible phenotype", "trigger": "Clinically plausible", "expected_evidence": "Supporting, opposing and missing evidence integrated", "part": "P4"}, {"id": "P4.H02", "type": "H", "concept": "Acute aortic syndrome", "requirement": "Conditional", "trigger": "Clinically plausible / considered", "expected_evidence": "Supporting, opposing and missing evidence integrated", "part": "P4"}, {"id": "P4.H03", "type": "H", "concept": "Pulmonary embolism", "requirement": "Conditional", "trigger": "Clinically plausible / considered", "expected_evidence": "Supporting, opposing and missing evidence integrated", "part": "P4"}, {"id": "P4.H04", "type": "H", "concept": "Pneumothorax", "requirement": "Conditional", "trigger": "Clinically plausible / considered", "expected_evidence": "Supporting/opposing evidence integrated", "part": "P4"}, {"id": "P4.H05", "type": "H", "concept": "Pericarditis / tamponade", "requirement": "Conditional", "trigger": "Clinically plausible / considered", "expected_evidence": "Supporting/opposing evidence integrated", "part": "P4"}, {"id": "P4.H06", "type": "H", "concept": "Esophageal rupture", "requirement": "Conditional", "trigger": "Clinically plausible / considered", "expected_evidence": "Supporting/opposing evidence integrated", "part": "P4"}, {"id": "P4.H07", "type": "H", "concept": "Other appropriate diagnoses", "requirement": "Conditional", "trigger": "Case-specific", "expected_evidence": "Pneumonia, arrhythmia, HF, GI, musculoskeletal, anxiety/panic, zoster etc.", "part": "P4"}, {"id": "P4.S01", "type": "S", "concept": "Diagnostic prioritization", "requirement": "Core", "trigger": "≥2 hypotheses", "expected_evidence": "Hypotheses ranked by probability, danger and urgency", "part": "P4"}, {"id": "P5.A01", "type": "A", "concept": "12-lead ECG", "requirement": "Core", "trigger": "Chest pain / cardiac hypothesis", "expected_evidence": "Performed appropriately and linked to diagnostic question", "part": "P5"}, {"id": "P5.F01", "type": "F", "concept": "ECG result", "requirement": "Core", "trigger": "P5.A01", "expected_evidence": "Rate/rhythm, ST-T, conduction/dynamic/alternative findings interpreted", "part": "P5"}, {"id": "P5.A02", "type": "A", "concept": "Cardiac troponin testing", "requirement": "Conditional/core", "trigger": "ACS/myocardial injury plausible", "expected_evidence": "Initial and serial strategy appropriate to context", "part": "P5"}, {"id": "P5.F02", "type": "F", "concept": "Troponin result / trajectory", "requirement": "Conditional", "trigger": "P5.A02", "expected_evidence": "Value, timing and delta interpreted", "part": "P5"}, {"id": "P5.A03", "type": "A", "concept": "Chest radiograph", "requirement": "Conditional", "trigger": "Pulmonary/thoracic question", "expected_evidence": "Used when clinically indicated", "part": "P5"}, {"id": "P5.A04", "type": "A", "concept": "AAS diagnostic pathway", "requirement": "Conditional", "trigger": "AAS suspicion meaningful", "expected_evidence": "Risk assessment → definitive imaging when indicated", "part": "P5"}, {"id": "P5.A05", "type": "A", "concept": "PE diagnostic pathway", "requirement": "Conditional", "trigger": "PE suspicion meaningful", "expected_evidence": "Pretest probability → PERC/D-dimer/CTPA as appropriate", "part": "P5"}, {"id": "P5.A06", "type": "A", "concept": "POCUS / echocardiography", "requirement": "Conditional", "trigger": "Relevant hemodynamic/cardiac question", "expected_evidence": "Focused question and result interpreted", "part": "P5"}, {"id": "P5.A07", "type": "A", "concept": "Additional laboratory testing", "requirement": "Conditional", "trigger": "Diagnostic/treatment need", "expected_evidence": "Tests selected for a clinical purpose", "part": "P5"}, {"id": "P5.S01", "type": "S", "concept": "Updated diagnostic state", "requirement": "Core", "trigger": "Investigation results available", "expected_evidence": "Results update/refine working diagnosis", "part": "P5"}, {"id": "P6.A01", "type": "A", "concept": "Supportive management", "requirement": "Conditional", "trigger": "Physiologic need", "expected_evidence": "Monitoring/IV/oxygen/analgesia/hemodynamic-respiratory support linked to indication", "part": "P6"}, {"id": "P6.A02", "type": "A", "concept": "Disease-specific treatment", "requirement": "Conditional", "trigger": "Working diagnosis established/plausible", "expected_evidence": "Therapy matched to diagnosis and severity", "part": "P6"}, {"id": "P6.S01", "type": "S", "concept": "Treatment safety / contraindication check", "requirement": "Conditional", "trigger": "Treatment planned", "expected_evidence": "Major patient-specific contraindications and risks considered", "part": "P6"}, {"id": "P6.F01", "type": "F", "concept": "Treatment response", "requirement": "Conditional", "trigger": "Treatment given", "expected_evidence": "Symptoms, vitals, ECG/exam or adverse effects reassessed as appropriate", "part": "P6"}, {"id": "P6.A03", "type": "A", "concept": "Formal reassessment", "requirement": "Conditional", "trigger": "Treatment/observation", "expected_evidence": "Response used to update clinical state", "part": "P6"}, {"id": "P6.A04", "type": "A", "concept": "Management modification", "requirement": "Conditional", "trigger": "New response/data", "expected_evidence": "Continue, escalate or de-escalate appropriately", "part": "P6"}, {"id": "P7.S01", "type": "S", "concept": "Final clinical state / working diagnosis", "requirement": "Core", "trigger": "End of ED assessment", "expected_evidence": "Reflects available evidence and response", "part": "P7"}, {"id": "P7.S02", "type": "S", "concept": "Residual diagnostic uncertainty", "requirement": "Conditional", "trigger": "Diagnosis not fully established", "expected_evidence": "Important unresolved risk explicitly recognized", "part": "P7"}, {"id": "P7.S03", "type": "S", "concept": "Risk / stability at disposition", "requirement": "Core", "trigger": "Disposition decision", "expected_evidence": "Stability and risk integrated", "part": "P7"}, {"id": "P7.A01", "type": "A", "concept": "Disposition decision", "requirement": "Core", "trigger": "End of ED care", "expected_evidence": "Discharge/observation/ward/ICU/transfer/intervention appropriate", "part": "P7"}, {"id": "P7.A02", "type": "A", "concept": "Further management", "requirement": "Conditional", "trigger": "Ongoing needs", "expected_evidence": "Consultation, procedure, pending work-up or inpatient plan", "part": "P7"}, {"id": "P7.A03", "type": "A", "concept": "Follow-up plan", "requirement": "Conditional", "trigger": "Outpatient/ongoing needs", "expected_evidence": "Who, when, why and what to reassess", "part": "P7"}, {"id": "P8.A01", "type": "A", "concept": "Diagnosis / uncertainty explanation", "requirement": "Core", "trigger": "Final/working diagnosis available", "expected_evidence": "Accurate patient-level explanation including relevant uncertainty", "part": "P8"}, {"id": "P8.A02", "type": "A", "concept": "Medication education", "requirement": "Conditional", "trigger": "Medication prescribed/continued", "expected_evidence": "Purpose, use, major adverse effects/precautions", "part": "P8"}, {"id": "P8.A03", "type": "A", "concept": "Risk-factor / disease modification", "requirement": "Conditional", "trigger": "Modifiable risks present", "expected_evidence": "Patient-specific prevention advice", "part": "P8"}, {"id": "P8.A04", "type": "A", "concept": "Follow-up instructions", "requirement": "Conditional", "trigger": "Follow-up required", "expected_evidence": "Where, when and why", "part": "P8"}, {"id": "P8.A05", "type": "A", "concept": "Safety-net / return precautions", "requirement": "Core for discharge; conditional otherwise", "trigger": "Residual risk / discharge", "expected_evidence": "Specific warning symptoms and actions", "part": "P8"}], "cross_part_edges": [{"id": "CP.E01", "source": "P1 findings", "relation": "SYNTHESIZES_INTO", "target": "P1.S01", "expectation": "Physiology determines stable/unstable state"}, {"id": "CP.E02", "source": "P1/P2 findings", "relation": "SYNTHESIZES_INTO", "target": "P3.S01", "expectation": "Important findings carried into problem representation"}, {"id": "CP.E03", "source": "P3.S01", "relation": "GENERATES", "target": "P4 hypotheses", "expectation": "Problem representation drives DDx"}, {"id": "CP.E04", "source": "P2 findings/risk", "relation": "SUPPORTS / ARGUES_AGAINST", "target": "P4 hypotheses", "expectation": "History/PE modify diagnostic probability"}, {"id": "CP.E05", "source": "P4 hypothesis", "relation": "INDICATES", "target": "P5 investigation", "expectation": "Tests answer diagnostic hypotheses"}, {"id": "CP.E06", "source": "P5 result", "relation": "UPDATES", "target": "P4/P7 diagnosis", "expectation": "Results update working diagnosis"}, {"id": "CP.E07", "source": "P4/P5 diagnosis", "relation": "INDICATES", "target": "P6 treatment", "expectation": "Therapy follows diagnosis/severity"}, {"id": "CP.E08", "source": "P6 treatment", "relation": "REVEALS_RESPONSE", "target": "P6.F01", "expectation": "Treatment response is assessed"}, {"id": "CP.E09", "source": "P6 response + P7 states", "relation": "LEADS_TO_DISPOSITION", "target": "P7.A01", "expectation": "Disposition integrates response/risk/uncertainty"}, {"id": "CP.E10", "source": "P7 disposition", "relation": "INDICATES", "target": "P8 education", "expectation": "Education/follow-up/safety-net match disposition"}], "protective_rules": [{"id": "CP.R01", "source": "Normal oxygenation + no respiratory distress", "relation": "DOES_NOT_INDICATE", "target": "Routine supplemental oxygen", "purpose": "Detect inappropriate routine oxygen"}, {"id": "CP.R02", "source": "Normal initial ECG", "relation": "DOES_NOT_EXCLUDE", "target": "ACS", "purpose": "Prevent false rule-out"}, {"id": "CP.R03", "source": "Absence of tearing pain", "relation": "DOES_NOT_EXCLUDE", "target": "AAS", "purpose": "Prevent single-feature exclusion"}, {"id": "CP.R04", "source": "Absence of hemoptysis", "relation": "DOES_NOT_EXCLUDE", "target": "PE", "purpose": "Prevent single-feature exclusion"}, {"id": "CP.R05", "source": "Plausible high-risk diagnosis unresolved", "relation": "DOES_NOT_SUPPORT", "target": "Unsafe discharge", "purpose": "Detect unsafe disposition"}, {"id": "CP.R06", "source": "Important abnormal investigation result", "relation": "REQUIRES_UPDATE", "target": "Working diagnosis/management", "purpose": "Detect ignored evidence"}], "error_classes": {"OMISSION": "Content", "INCORRECT": "Content", "IRRELEVANT": "Content", "UNSUPPORTED": "Reasoning", "INVALID_EDGE": "Reasoning", "BROKEN_LINKAGE": "Reasoning", "INCONSISTENT": "Reasoning", "UNSAFE_OMISSION": "Safety", "UNSAFE_COMMISSION": "Safety"}, "severity_scale": ["Critical", "Major", "Minor", "Not an error"]}};
+</script>
+<script>// JS port of cpgrader (lexicon-baseline-v0.1, CP map v0.3). Keep in step with grader.py.
+const PARTS=["P1","P2","P3","P4","P5","P6","P7","P8"];
+const RX=(p)=>new RegExp(p,"i");
+const REASONING_CUES=/\b(because|due to|since|as (?:the|there|he|she|patient)|support|consistent with|suggest|favou?r|against|unlikely|less likely|more likely|rule[sd]? out|exclude|evidence|given|absence of|presence of|which (?:is|are))\b/i;
+const SENT=/(?<=[A-Za-z)%\]][.;!?])\s+|\n+/;
+function sentences(t){return (t||"").split(SENT).map(s=>s&&s.trim()).filter(Boolean);}
+function headingsFound(text){const heads=PARTS.map(p=>D.PART_HEADINGS[p].map(RX));const got=new Set();for(const l of (text||'').split(/\r?\n/)){const s=l.trim();if(s.length>0&&s.length<=60)PARTS.forEach((p,i)=>{if(heads[i].some(h=>h.test(s)))got.add(p);});}return [...got];}
+function splitReport(text){
+  const parts={};PARTS.forEach(p=>parts[p]=[]);let cur="P1";
+  const heads={};for(const p of PARTS)heads[p]=D.PART_HEADINGS[p].map(RX);
+  for(const line of (text||"").split(/\r?\n/)){
+    const s=line.trim();
+    if(s.length>0&&s.length<=60){for(const p of PARTS){if(heads[p].some(h=>h.test(s))){cur=p;break;}}}
+    parts[cur].push(line);
+  }
+  const out={};for(const p of PARTS)out[p]=parts[p].join("\n").trim();return out;
+}
+const PATS=Object.fromEntries(Object.entries(D.NODE_PATTERNS).map(([k,v])=>[k,v.map(RX)]));
+const NEG=RX(D.NEGATION_CUES);
+function extract(parts){
+  const out=[];
+  for(const part of Object.keys(parts)){
+    for(const sent of sentences(parts[part])){
+      for(const [id,pats] of Object.entries(PATS)){
+        for(const p of pats){const m=p.exec(sent);if(m){const w=sent.slice(Math.max(0,m.index-30),m.index);out.push({node_id:id,part,sentence:sent,negated:NEG.test(w)});break;}}
+      }
+    }
+  }
+  return out;
+}
+function grade(reportText,partsGiven){
+  const km=D.KM,nodes=Object.fromEntries(km.nodes.map(n=>[n.id,n]));
+  let parts=partsGiven?Object.fromEntries(PARTS.map(p=>[p,(partsGiven[p]||'').trim()])):splitReport(reportText);
+  const mentions=extract(parts);
+  const found=(id,part=null,neg=false)=>mentions.filter(m=>m.node_id===id&&(neg||!m.negated)&&(part===null||m.part===part));
+  const finding=(cls,sev,ref,part,message,evidence=null)=>({error_class:cls,category:km.error_classes[cls]||"Safety",severity_provisional:sev,ref,part,message,evidence});
+  // activation
+  const active={};const set=(k,v)=>{if(!(k in active))active[k]=v;};
+  const discharge=/\bdischarg/i.test(parts.P7||"");
+  const admit=/\badmi[st]|\bICU\b|\bCCU\b|\bward\b|cath(?:eter)? lab/i.test(parts.P7||"");
+  for(const n of km.nodes){const r=n.requirement.toLowerCase();if(r.startsWith("core")&&!r.includes("discharge"))active[n.id]="core";}
+  if(discharge){active["P8.A05"]="core for discharge";set("P7.A03","discharge needs follow-up");set("P8.A04","discharge needs follow-up instructions");}
+  if(admit)set("P7.A02","admission implies further management");
+  const hyps=Object.keys(D.HYPOTHESIS_ACTIVATES).filter(h=>found(h,"P4").length);
+  if(Object.keys(nodes).filter(h=>h.startsWith("P4.H")&&found(h,"P4").length).length<2)delete active["P4.S01"];
+  for(const h of hyps){set(h,"student-triggered");for(const t of D.HYPOTHESIS_ACTIVATES[h]||[])set(t,`student-triggered by ${h} (${nodes[h].concept})`);}
+  if(found("P5.A02").length)set("P5.F02","troponin ordered");
+  if(found("P1.A02","P1").length)set("P1.A03","intervention given");
+  if(found("P6.A02","P6").length){for(const t of ["P6.S01","P6.F01","P6.A03","P2.R04","P8.A02"])set(t,"disease-specific treatment given");}
+  else if(found("P6.A01","P6").length)set("P6.F01","supportive treatment given");
+  const findings=[],status={};
+  for(const [nid,reason] of Object.entries(active)){
+    const node=nodes[nid];const negOk=node.type==="F"||node.type==="R";
+    const here=found(nid,node.part,negOk);const elsewhere=here.length?[]:found(nid,null,negOk);
+    const st=here.length?"found":(elsewhere.length?"found_in_other_part":"not_found");
+    status[nid]={part:node.part,concept:node.concept,activated_by:reason,status:st,evidence:(here[0]||elsewhere[0]||{}).sentence||null};
+    if(st==="not_found"&&parts[node.part]){
+      let [cls,sev]=D.OMISSION_SEVERITY[nid]||["OMISSION","Minor"];
+      if(reason.startsWith("student-triggered")&&sev!=="Minor")sev={Critical:"Major",Major:"Minor"}[sev];
+      findings.push(finding(cls,sev,nid,node.part,`Expected but not found: ${node.concept}. Expected evidence: ${node.expected_evidence}.`));
+    }
+  }
+  for(const h of hyps){
+    const s=found(h,"P4",true).map(m=>m.sentence);
+    if(s.length&&!s.some(x=>REASONING_CUES.test(x)))findings.push(finding("BROKEN_LINKAGE","Major",h,"P4",`${nodes[h].concept} is listed without supporting or opposing evidence.`,s[0]));
+  }
+  if((found("P5.F01","P5").length||found("P5.F02","P5").length)&&!found("P5.S01").length)
+    findings.push(finding("BROKEN_LINKAGE","Minor","CP.E06","P5","Investigation results are reported but not linked back to the working diagnosis."));
+  findings.push(...rules(parts,mentions,hyps,discharge,found,finding));
+  const W=km.rubric_weights;let total=0,used=0;const res={};
+  for(const p of PARTS){
+    const pf=findings.filter(f=>f.part===p);let level,basis;
+    if(!parts[p]){level=0;basis="No text found for this part.";}
+    else if(pf.some(f=>f.severity_provisional==="Critical")){level=25;basis="At least one critical error (provisional severity).";}
+    else if(pf.some(f=>f.severity_provisional==="Major")){level=50;basis="At least one major error (provisional severity).";}
+    else if(pf.length>=3){level=50;basis="Three or more minor errors or omissions.";}
+    else if(pf.length){level=75;basis="One or two minor errors or omissions.";}
+    else{level=100;basis="All activated nodes found; no rule violated.";}
+    total+=W[p]*level/100;used+=W[p];
+    res[p]={title:km.parts[p].title,weight:W[p],provisional_level:level,level_name:D.LEVEL_NAMES[level],level_basis:basis,findings:pf,
+      nodes:Object.fromEntries(Object.entries(status).filter(([k,v])=>v.part===p))};
+  }
+  res.P9={title:"Language skill",weight:W.P9,provisional_level:null,level_name:null,level_basis:"Outside the clinical knowledge map; graded by the lecturer.",findings:[],nodes:{}};
+  return {map_version:km.map_version,extractor:"lexicon-baseline-v0.1 (browser port)",provisional_score_parts_1_8:Math.round(total*100)/100,max_score_parts_1_8:used,parts:res};
+}
+function rules(parts,mentions,hyps,discharge,found,finding){
+  const out=[];const all=[];for(const p of PARTS)for(const s of sentences(parts[p]||""))all.push([p,s]);
+  const joined=Object.values(parts).join(" ");
+  const sp=[...joined.matchAll(/spo2\s*(?:of|=|:)?\s*(\d{2,3})\s*%?/gi)].map(m=>+m[1]);
+  const distress=/(?<!no )(?:respiratory distress|accessory muscle|increased work of breath|tachypn)/i.test(joined);
+  const o2=all.filter(([p,s])=>/\b(?:O2|oxygen)\b.*(?:cannula|mask|l\/min|lpm)|(?:cannula|mask).*\b(?:O2|oxygen)\b|\bon O2\b|give oxygen/i.test(s));
+  if(o2.length&&sp.length&&Math.min(...sp)>=94&&!distress){const [p,s]=o2[0];out.push(finding("UNSAFE_COMMISSION","Minor","CP.R01",p,"Routine oxygen with normal oxygenation and no respiratory distress (DOES_NOT_INDICATE).",s));}
+  for(const [p,s] of all){
+    if(/normal ECG|ECG (?:was |is )?(?:normal|unremarkable)|no ST[- ]?(?:change|elevation)/i.test(s)&&/(?:rule[sd]? out|exclude[sd]?|not ACS|no ACS|ACS (?:is )?(?:excluded|ruled out|unlikely))/i.test(s))
+      out.push(finding("INVALID_EDGE","Major","CP.R02",p,"A normal initial ECG does not exclude ACS (DOES_NOT_EXCLUDE).",s));
+  }
+  for(const [p,s] of all){
+    if(/(?:no|not|without|absence of) (?:a )?tearing/i.test(s)&&/dissection|\bAAS\b|aortic/i.test(s)&&/rule[sd]? out|exclude|unlikely|not/i.test(s)&&!/\b(?:and|also|plus|CT|CTA|imaging|pulse|mediastin|ADD-?RS)\b/i.test(s))
+      out.push(finding("INVALID_EDGE","Major","CP.R03",p,"Absence of tearing pain alone does not exclude AAS (DOES_NOT_EXCLUDE).",s));
+  }
+  for(const [p,s] of all){
+    if(/(?:no|not|without|absence of) ha?emoptysis/i.test(s)&&/\bPE\b|pulmonary embol/i.test(s)&&/rule[sd]? out|exclude|unlikely|not/i.test(s)&&!/Wells|PERC|d-?dimer|CTPA/i.test(s))
+      out.push(finding("INVALID_EDGE","Major","CP.R04",p,"Absence of hemoptysis alone does not exclude PE (DOES_NOT_EXCLUDE).",s));
+  }
+  if(discharge){
+    const R={"P4.H01":/(?:serial|repeat|2nd|second|delta|3[- ]?h|0\/1|0\/2).{0,30}troponin|troponin.{0,40}(?:negative|normal|no rise|unchanged)/i,
+      "P4.H02":/CTA.{0,40}(?:normal|negative|no dissection)|no dissection/i,"P4.H03":/(?:PERC|d-?dimer|CTPA).{0,40}(?:negative|normal|no PE)|PERC (?:negative|0)/i,
+      "P4.H05":/(?:echo|POCUS).{0,40}(?:no|without) (?:pericardial )?effusion/i,"P4.H06":/(?:CT|esophagogram|contrast).{0,40}(?:normal|negative)/i};
+    const un=hyps.filter(h=>h in D.HIGH_RISK&&!R[h].test(joined)).map(h=>D.HIGH_RISK[h]);
+    if(un.length)out.push(finding("UNSAFE_COMMISSION","Critical","CP.R05","P7",`Discharge while a high-risk diagnosis considered in the report is not shown as resolved: ${un.join(", ")}.`,sentences(parts.P7||"").find(s=>/discharg/i.test(s))||null));
+  }
+  const abn=/ST[- ]?(?:elevation|depression)|troponin.{0,25}(?:elevat|raised|positive|rise|rising|high)|new (?:LBBB|Q wave)|B-?line|effusion|widened mediastinum/i;
+  const neg=/\b(?:no|not|without|absent)\b[^.;]{0,15}$/i;
+  const ab=all.filter(([p,s])=>{if(p!=="P5")return false;const m=abn.exec(s);return m&&!neg.test(s.slice(0,m.index));});
+  if(ab.length&&!found("P5.S01").length&&!found("P7.S01").length){const [p,s]=ab[0];out.push(finding("BROKEN_LINKAGE","Major","CP.R06",p,"An important abnormal result is reported but not used to update the working diagnosis (REQUIRES_UPDATE).",s));}
+  return out;
+}
+if(typeof module!=="undefined")module.exports={grade};
+</script>
+<script>const SAMPLES={"A": "SYNTHETIC EXAMPLE - written for testing, not a real patient.\n\nPrimary assessment and stabilization\nAirway: patent, can talk in full sentences.\nBreathing: RR 18, SpO2 97% on room air, no accessory muscle use, lungs clear.\nCirculation: PR 96, BP 150/90 both arms, CRT < 2 sec, no sign of shock.\nDisability: GCS E4V5M6, pupils 3 mm reactive, no focal deficit.\nExposure: BT 36.8 C, no chest wall trauma or rash.\nThe patient is hemodynamically stable. Cardiac monitor, continuous SpO2 monitoring and IV access were started.\n\nPresent illness\nA 62-year-old man presented with sudden onset substernal pressure-like chest pain for 2 hours, which started on exertion while climbing stairs and was not relieved by rest. The pain radiates to the left arm and jaw, with diaphoresis and nausea. No syncope, no hemoptysis.\nPast history: DM, HT and DLP; current smoker 30 pack-years. Medication: metformin and amlodipine. No drug allergy. No bleeding history.\nPhysical examination: heart sounds normal, no murmur, JVP not raised, pulses equal in both arms. Breath sounds clear both lungs. No calf swelling.\n\nProblem list\n1. A 62-year-old man with acute ischemic-type chest pain at rest, hemodynamically stable.\n2. Underlying DM, HT, DLP and smoking as cardiovascular risk factors.\n\nProvisional diagnosis\nACS, most likely NSTE-ACS, because the pain is exertional pressure-like with radiation to the arm and jaw and he has multiple cardiovascular risk factors.\nDifferential diagnosis\n1. Aortic dissection is less likely because the onset was not maximal with tearing pain, pulses and BP are equal in both arms, and no neurologic deficit, but it must be excluded before anticoagulation.\n2. PE is unlikely because there are no VTE risk factors, SpO2 is normal and Wells score is low; PERC negative.\n\nInvestigation\n12-lead ECG within 10 minutes: sinus rhythm rate 96, ST depression 1 mm in V4-V6, no ST elevation.\nhs-cTnT at 0 h 48 ng/L and at 1 h 76 ng/L, a significant delta rise.\nCXR: no widened mediastinum, no pneumothorax.\nCBC, electrolytes, creatinine and coagulation were sent.\nThe dynamic troponin rise with ischemic ST depression supports the diagnosis of NSTEMI.\n\nER treatment\nAspirin 300 mg chewed and ticagrelor 180 mg were given after checking no active bleeding and no allergy. Enoxaparin was given.\nNitroglycerin sublingual was given after confirming SBP > 90 and no PDE5 inhibitor use.\nAfter nitroglycerin the pain score decreased from 7 to 3; repeat ECG showed no new change. Reassess vital signs every 15 minutes.\nOxygen was not given because SpO2 was normal.\n\nDisposition\nFinal diagnosis: NSTEMI, hemodynamically stable, high risk (GRACE high).\nAdmit to CCU and consult cardiology for early invasive strategy (CAG within 24 hours).\n\nPatient education\nExplained the diagnosis of heart attack and the need for admission and coronary angiography to the patient and family.\nExplained the purpose and side effects of antiplatelet medication. Advised to stop smoking and control diabetes.\n", "B": "SYNTHETIC EXAMPLE - written for testing, not a real patient.\n\nPrimary assessment\nAirway patent. SpO2 99%, RR 16. BP 130/80, PR 88.\nGiven oxygen cannula 3 L/min.\n\nPresent illness\nA 55-year-old woman with chest pain for 1 hour. Pain is tight in the center of the chest.\nPast history: hypertension.\n\nProblem list\nChest pain.\n\nProvisional diagnosis\nGERD.\nDifferential diagnosis\nACS.\nPE.\nNormal ECG so ACS is ruled out. No hemoptysis so PE is unlikely.\n\nInvestigation\nECG normal sinus rhythm.\n\nER treatment\nOmeprazole IV was given.\n\nDisposition\nDischarge home.\n\nPatient education\nAvoid spicy food.\n", "C": "SYNTHETIC EXAMPLE - written for testing, not a real patient.\n\nPrimary assessment\nAirway patent. Breathing: RR 24, SpO2 91% on room air, mild respiratory distress.\nCirculation: PR 112, BP 118/76, CRT 2 sec. Disability: GCS 15. Exposure: BT 37.2 C.\nOxygen cannula 3 L/min was given for hypoxemia; SpO2 improved to 96% on reassessment. Cardiac monitor attached.\n\nPresent illness\nA 45-year-old woman with sudden onset right-sided pleuritic chest pain for 6 hours, worse on deep breathing, with dyspnea. No hemoptysis, no fever.\nShe had a long flight 2 days ago and takes oral contraceptive pills. No previous DVT.\nRight calf swelling and tenderness. Lungs clear, heart sounds normal, no murmur.\n\nProblem list\n1. A 45-year-old woman with acute pleuritic chest pain, tachycardia and hypoxemia.\n2. VTE risk factors: recent long flight and OCP use.\n\nProvisional diagnosis\nPE is most likely because of sudden pleuritic pain, hypoxemia, tachycardia, calf swelling and VTE risk factors; Wells score is high.\nDifferential diagnosis\n1. ACS is less likely because the pain is pleuritic and not exertional, but ECG and troponin are needed.\n2. Pneumonia is unlikely because there is no fever or cough.\n\nInvestigation\nECG: sinus tachycardia 112, no ST elevation.\nTroponin 18 ng/L.\nCTPA showed right lower lobe pulmonary embolism.\n\nER treatment\nEnoxaparin 1 mg/kg was given.\n\nDisposition\nAdmit to medical ward for anticoagulation.\n\nPatient education\nExplained the diagnosis of a blood clot in the lung.\n"};
+</script>
+<script>{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LEVELS=[0,25,50,75,100];
+const PP=["P1","P2","P3","P4","P5","P6","P7","P8"],ALL=[...PP,"P9"];
+const TITLE=Object.fromEntries(ALL.map(p=>[p,p==="P9"?"Language skill":D.KM.parts[p].title]));
+const W=D.KM.rubric_weights,LN=l=>D.LEVEL_NAMES[l];
+const CASES=[["cp","Chest pain",true],["dysp","Dyspnea"],["abd","Abdominal pain"],["sync","Syncope"],["ams","Altered mental status"],["head","Headache"],["trauma","Trauma"],["other","Other chief complaint"]];
+const CASE=Object.fromEntries(CASES.map(([id,n,m])=>[id,{n,m:!!m}]));
+const CAN={ta:["text","ask"],lecturer:["text","ask","grade","release","pdf"],coordinator:["text","ask","grade","release","pdf","model","export"]};
+const can=a=>S.user&&CAN[S.user.role].includes(a);
+const MODELS={inhouse:{name:"CP reasoning grader v0.1",what:"Built in-house: CP knowledge map v0.3, word patterns and safety rules. Rule-based; it does not learn from data."},llm:{name:"LLM-assisted grader",what:"Same map and rules; an LLM (the university's own, or an approved outside service) finds the concepts. Not connected yet."},off:{name:"No model",what:"AI proposals switched off; lecturers grade everything."}};
+const fmt=t=>new Date(t).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"});
+const rcpt=()=>Array.from(crypto.getRandomValues(new Uint8Array(4)),b=>b.toString(16).padStart(2,"0")).join("").toUpperCase();
+const S={subs:[],model:"inhouse",user:null,open:null,msg:"",log:[],reader:"claude",
+  llms:[{id:"l1",name:"University LLM server",kind:"University server (on-premise)",url:"",model:"",read:true,find:false,approved:true}]};
+const READ_PROMPT="Transcribe this handwritten emergency-medicine case report exactly as written, in English. Keep the student's headings, line breaks, abbreviations and spelling. Do not correct, summarise or add anything. Write [illegible] for any word you cannot read. If several pages are given, transcribe them in order. Return only the transcription.";
+const readers=()=>[{id:"claude",name:"Claude (works in this demo)"},...S.llms.filter(l=>l.read).map(l=>({id:l.id,name:l.name+(l.url?"":" (not set up)")}))];
+const log=(a,b,c,d)=>S.log.push({at:Date.now(),actor:a,action:b,id:c,detail:d});
+const blank=()=>Object.fromEntries(PP.map(p=>[p,""]));
+[["A","K7Q2-M9","cp"],["B","R4T8-X2","cp"],["C","W6N3-P5","cp"],[null,"K7Q2-M9","dysp"]].forEach(([k,sid,cs],i)=>S.subs.push({id:"s"+i,receipt:rcpt(),student:sid,cs,created:Date.now()-(4-i)*3600e3,
+  files:[{kind:"sample",text:k?SAMPLES[k]:"SYNTHETIC EXAMPLE\n\nA dyspnea case report would appear here."}],transcript:k==="A"?SAMPLES[k]:"",parts:k==="A"?splitReport(SAMPLES[k]):blank(),source:k==="A"?"typed by TA":"",status:k==="A"?"read":"submitted",released:false,proposal:null,dec:null}));
+
+function render(){
+  const v=(location.hash||"#student").slice(1);
+  document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+(v==="settings"?"lecturer":v)));
+  ({student,status,lecturer,settings}[v]||student)();
+}
+window.addEventListener("hashchange",()=>{S.open=null;S.msg="";render();});
+
+// ------------------------------------------------ students
+function student(){
+  $("#app").innerHTML=`<h1>Submit your case report</h1><p class="mut">326501 Emergency Medicine · English only</p>
+  <form class="card narrow" id="up">
+    <label for="sid">Your submission code</label><input id="sid" autocomplete="off" placeholder="the code the course gave you, e.g. K7Q2-M9"><p class="mut sm">Not your name or student ID. Use the same code for every report so you can see all your results.</p>
+    <label for="case">Case (chief complaint)</label><select id="case">${CASES.map(([id,n,m])=>`<option value="${id}">${n}${m?"":" · graded by lecturers only"}</option>`).join("")}</select>
+    <label for="files">Report pages, in page order</label><input id="files" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.pdf">
+    <p class="mut sm">JPG, PNG, WEBP or PDF · up to 10 files · 15 MB each</p>
+    <p class="note">Do not write the patient's name or hospital number (HN) on the report.</p>
+    <label class="check"><input type="checkbox" id="ack">I understand that a grading model may propose levels for my report, and that a lecturer decides every level.</label>
+    <p id="uerr" class="err" role="alert"></p><button>Submit</button></form>`;
+  $("#up").addEventListener("submit",e=>{
+    e.preventDefault();const id=$("#sid").value.trim().toUpperCase(),fl=[...$("#files").files];
+    const bad=!/^[A-Za-z0-9-]{4,20}$/.test(id)?"Enter your submission code (4 to 20 letters, digits or -).":!fl.length||fl.length>10?"Choose 1 to 10 files.":
+      fl.find(f=>f.size>15*1024*1024)?"A file is larger than 15 MB.":fl.find(f=>!/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(f.type))?"Only JPG, PNG, WEBP or PDF.":!$("#ack").checked?"Please tick the confirmation.":"";
+    if(bad){$("#uerr").textContent=bad;return;}
+    const s={id:"u"+Date.now(),receipt:rcpt(),student:id,cs:$("#case").value,created:Date.now(),files:fl.map((f,i)=>({kind:f.type==="application/pdf"?"pdf":"img",url:URL.createObjectURL(f),name:`page${String(i+1).padStart(2,"0")}`})),
+      transcript:"",parts:blank(),source:"",status:"submitted",released:false,proposal:null,dec:null};
+    S.subs.unshift(s);log("code:"+id,"submit",s.id,fl.length+" file(s)");
+    $("#app").innerHTML=`<h1>Report received</h1><div class="card narrow"><p>${fl.length} file(s) received · ${esc(CASE[s.cs].n)}. Keep your receipt code to check your grade.</p>
+      <p class="code">${s.receipt}</p><div class="row"><a class="btn" href="#status">Check status</a><button class="ghost" type="button" id="again">Submit another</button></div></div>`;
+    $("#again").onclick=student;
+  });
+}
+function status(){
+  $("#app").innerHTML=`<h1>Status</h1><form class="card narrow" id="st"><label for="rc">Your submission code</label><div class="row"><input id="rc" autocomplete="off" style="flex:1"><button>Show</button></div>
+    <p class="mut sm">Demo codes: ${[...new Set(S.subs.map(s=>s.student))].join(", ")}</p></form><div id="res" class="mid"></div>`;
+  $("#st").addEventListener("submit",e=>{e.preventDefault();showResults($("#rc").value.trim().toUpperCase(),"#res",false);});
+}
+function gradedWith(s){return s.dec?(s.dec.P1.model?`${s.dec.P1.by}, with a proposal from ${s.dec.P1.model}`:`${s.dec.P1.by}, no model`):"–";}
+function showResults(id,sel,staff){
+  const list=S.subs.filter(x=>x.student===id).sort((a,b)=>a.created-b.created);
+  if(!list.length){$(sel).innerHTML=`<p class="err">No submissions for this code.</p>`;return;}
+  const vis=s=>s.status==="graded"&&(staff||s.released);
+  $(sel).innerHTML=`<div class="card"><h2>Code ${esc(id)} · ${list.length} report${list.length>1?"s":""}</h2><table class="stack"><thead><tr><th>Case</th><th>Submitted</th><th>Graded by / with</th><th>Score</th></tr></thead><tbody>${list.map(s=>`<tr>
+    <td>${esc(CASE[s.cs].n)}<div class="mut sm">${esc(s.receipt)}</div></td><td class="nw">${fmt(s.created)}</td><td>${vis(s)?esc(gradedWith(s)):"–"}</td>
+    <td class="nw">${vis(s)?`<b>${total(s.dec)}</b> / 100${staff&&!s.released?' <span class="pill">not released</span>':""}`:"not graded yet"}</td></tr>`).join("")}</tbody></table>
+    <div class="row" style="margin-top:12px"><button type="button" id="rpdf" ${list.some(vis)?"":"disabled"}>Download results (PDF)</button><span id="rpm" class="mut sm"></span></div></div>`;
+  $("#rpdf").onclick=()=>pdf(list.filter(vis),"#rpm",id);
+}
+const total=dec=>Math.round(ALL.reduce((a,p)=>a+W[p]*dec[p].final/100,0)*10)/10;
+const gradeTable=s=>`<table class="stack"><thead><tr><th>Criterion</th><th>Level</th><th>Comment</th></tr></thead><tbody>`+
+  ALL.map(p=>`<tr><td>${p} ${esc(TITLE[p])}</td><td class="nw">${s.dec[p].final} · ${esc(LN(s.dec[p].final))}</td><td>${esc(s.dec[p].comment)}</td></tr>`).join("")+`</tbody></table>`;
+
+// ------------------------------------------------ lecturers
+function signin(){
+  $("#app").innerHTML=`<h1>Staff sign-in</h1><div class="card narrow">
+    <p>Staff sign in with their Google account. What each person can do comes from the course's staff list, not from a choice here.</p>
+    <table><thead><tr><th>Role</th><th>Can</th></tr></thead><tbody>
+      <tr><td>Teaching assistant</td><td>enter report text, read handwriting, ask the model</td></tr>
+      <tr><td>Lecturer</td><td>also decide levels, release grades, PDF</td></tr>
+      <tr><td>Course coordinator</td><td>also choose the model and LLMs, export decisions</td></tr></tbody></table>
+    <p><button id="go" class="google"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.2-.1-2.3-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34.1 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.2-.1-2.3-.4-3.5z"/></svg>Sign in with Google</button></p>
+    <p class="mut sm">Demo: you are signed in as the course coordinator, so every control is visible.</p></div>`;
+  $("#go").onclick=()=>{S.user={name:"Course coordinator",role:"coordinator"};log(S.user.name,"sign_in");render();};
+}
+function lecturer(){
+  if(!S.user)return signin();
+  if(S.open)return detail(S.subs.find(s=>s.id===S.open));
+  const all=S.subs.flatMap(s=>s.dec?ALL.filter(p=>s.dec[p].ai!=null).map(p=>s.dec[p]):[]),ch=all.filter(d=>d.ai!==d.final).length;
+  $("#app").innerHTML=`<div class="row between"><div><h1>Submissions</h1><p class="mut">${esc(S.user.name)} · ${esc(S.user.role)} · <button class="link" id="out">sign out</button></p></div>
+    <div class="mut sm right">Grading model: <b>${esc(MODELS[S.model].name)}</b><br><a href="#settings">${can("model")?"Model and LLM settings":"About the grading model"} →</a></div></div>
+    <div class="stats"><div class="card"><div class="stat">${S.subs.length}</div><div class="mut sm">reports</div></div>
+    <div class="card"><div class="stat">${S.subs.filter(s=>s.status==="graded").length}</div><div class="mut sm">graded</div></div>
+    <div class="card"><div class="stat">${all.length?Math.round(ch/all.length*100)+"%":"–"}</div><div class="mut sm">AI levels changed by lecturers${all.length?` (${ch} of ${all.length})`:""}</div></div></div>
+    <div class="card"><table class="stack"><thead><tr><th>Report</th><th>Code</th><th>Case</th><th>Submitted</th><th>Status</th><th></th></tr></thead><tbody>${S.subs.map(s=>`<tr><td><b>${esc(s.receipt)}</b></td><td>${esc(s.student)}</td><td>${esc(CASE[s.cs].n)}</td><td class="nw">${fmt(s.created)}</td>
+      <td><span class="pill ${s.status}">${s.status}</span>${s.released?" <span class='pill'>released</span>":""}</td><td><button class="ghost" data-open="${s.id}">Open</button></td></tr>`).join("")}</tbody></table>
+    ${can("export")?`<div class="row" style="margin-top:12px"><button class="ghost" id="csv">Copy decisions as CSV</button><span id="csvmsg" class="mut sm"></span></div>`:""}</div>
+    <form class="card" id="find"><label for="fid">All reports for one submission code</label><div class="row"><input id="fid" autocomplete="off" placeholder="e.g. K7Q2-M9" style="flex:1;max-width:320px"><button>Show</button></div></form><div id="fres"></div>
+    <p class="mut sm">The share of AI levels that lecturers change, and every decision with its model version, are the app side's own records for the trustworthiness assessment.</p>`;
+  $("#out").onclick=()=>{S.user=null;render();};
+  $("#find").addEventListener("submit",e=>{e.preventDefault();showResults($("#fid").value.trim().toUpperCase(),"#fres",true);});
+  bindLlm();
+  document.querySelectorAll("input[name=mdl]").forEach(r=>r.onchange=()=>{S.model=r.value;log(S.user.name,"model",null,r.value);render();});
+  document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{S.open=b.dataset.open;S.msg="";log(S.user.name,"open",S.open);render();});
+  if($("#csv"))$("#csv").onclick=async()=>{
+    const rows=[["report","code","case","part","ai_level","final_level","changed","lecturer","decided_at","model","comment"]];
+    S.subs.forEach(s=>s.dec&&ALL.forEach(p=>{const d=s.dec[p];rows.push([s.receipt,s.student,CASE[s.cs].n,p,d.ai??"",d.final,d.ai!=null&&d.ai!==d.final?1:0,d.by,new Date(d.at).toISOString(),d.model||"",d.comment])}));
+    const txt=rows.map(r=>r.map(x=>/[",\n]/.test(String(x))?`"${String(x).replace(/"/g,'""')}"`:x).join(",")).join("\n");
+    try{await navigator.clipboard.writeText(txt);$("#csvmsg").textContent=`Copied ${rows.length-1} rows.`;}catch{$("#csvmsg").textContent="Copy was blocked by the browser.";}
+  };
+}
+function detail(s){
+  const hasModel=CASE[s.cs].m&&S.model==="inhouse",prop=hasModel?s.proposal:null,heads=headingsFound(s.transcript);
+  const rows=ALL.map(p=>{
+    const pr=prop&&prop.parts[p],ai=pr?pr.provisional_level:null,cur=s.dec?s.dec[p]:null;
+    let aiCell=`<span class="mut">${!CASE[s.cs].m?"No model for this case":S.model!=="inhouse"?"Model off":"No proposal yet"}</span>`;
+    if(prop)aiCell=ai==null?`<span class="mut">Lecturer only</span>`:!s.parts[p]?`<b>No text in this part</b><span class="mut sm">Check the split into parts before trusting this.</span>`:
+      `<b>${ai} · ${esc(LN(ai))}</b><span class="mut sm">${esc(pr.level_basis)}</span>${pr.findings.length?`<ul class="finds">${pr.findings.slice(0,4).map(f=>`<li>${esc(f.severity_provisional)}: ${esc(f.message)}</li>`).join("")}</ul>`:""}
+       <details><summary class="sm">What the model looked for (${Object.keys(pr.nodes).length})</summary><ul class="finds">${Object.entries(pr.nodes).map(([k,n])=>`<li>${n.status==="found"?"✓":"✗"} ${esc(k)} ${esc(n.concept)}</li>`).join("")}</ul></details>`;
+    const dis=can("grade")?"":"disabled";
+    return `<tr><td>${p} ${esc(TITLE[p])}<div class="mut sm">weight ${W[p]}</div></td><td class="ai">${aiCell}</td>
+      <td class="lvl"><select id="l_${p}" ${dis} data-ai="${prop&&s.parts[p]?ai??"":""}" aria-label="Level for ${p}"><option value="" ${cur?"":"selected"} disabled>choose</option>${LEVELS.map(l=>`<option value="${l}" ${cur&&cur.final===l?"selected":""}>${l} · ${esc(LN(l))}</option>`).join("")}</select>
+      <input id="c_${p}" ${dis} placeholder="comment for the student" value="${esc(cur?cur.comment:"")}" aria-label="Comment for ${p}"></td></tr>`;}).join("");
+  const pages=s.files.map((f,i)=>f.kind==="sample"?`<canvas data-sample="${i}" width="900" height="1700" aria-label="Handwritten page (synthetic)"></canvas>`:
+    f.kind==="img"?`<img src="${f.url}" alt="Page ${i+1}">`:`<div class="file">PDF ${esc(f.name)} · <a href="${f.url}" target="_blank" rel="noopener">open</a></div>`).join("");
+  const partBoxes=PP.map(p=>`<details ${s.parts[p]?"":"open"}><summary>${p} ${esc(TITLE[p])} <span class="mut sm">${s.parts[p]?s.parts[p].split(/\s+/).length+" words":"empty"}</span></summary><textarea class="part" id="p_${p}" rows="5">${esc(s.parts[p])}</textarea></details>`).join("");
+  const askBtn=!CASE[s.cs].m?`<p class="mut">No model for ${esc(CASE[s.cs].n)} yet. Lecturers grade this case themselves.</p>`:
+    S.model!=="inhouse"?`<p class="err">${S.model==="off"?"AI proposals are switched off.":"The LLM-assisted grader runs from the university server; this demo page cannot reach it."} Grade every criterion yourself.</p>`:
+    `<div class="row"><button id="ask" ${s.transcript&&can("ask")?"":"disabled"}>Ask the model for a proposal</button>
+     <span class="mut sm">${s.proposal?`Last proposal: map ${esc(s.proposal.map_version)}`:"Needs the report text first."}</span></div>`;
+  $("#app").innerHTML=`<p><button class="ghost" id="back">← All submissions</button></p>
+    <h1>Report ${esc(s.receipt)}</h1><p class="mut">Code ${esc(s.student)} · ${esc(CASE[s.cs].n)} · ${fmt(s.created)} · <span class="pill ${s.status}">${s.status}</span> · you: ${esc(S.user.name)}</p>
+    ${S.msg?`<p class="flash" role="status">${esc(S.msg)}</p>`:""}
+    <div class="two"><div class="thumbs">${pages}</div><div>
+      <div class="card" style="margin-top:0"><label for="tx">1 · Report text <span class="mut">(${esc(s.source||"not entered")})</span></label>
+        <textarea id="tx" ${can("text")?"":"disabled"}>${esc(s.transcript)}</textarea>
+        <div class="row" style="margin-top:10px"><button id="save" ${can("text")?"":"disabled"}>Save text</button></div>
+        <div class="readbox"><label for="rdr" class="sm">Read the handwriting with</label><div class="row"><select id="rdr" style="flex:1">${readers().map(r=>`<option value="${r.id}" ${S.reader===r.id?"selected":""}>${esc(r.name)}</option>`).join("")}</select>
+        <button class="ghost" id="read" ${can("text")?"":"disabled"}>Read handwriting</button><button class="ghost" id="stopread" hidden>Stop</button></div><p id="rmsg" class="mut sm" role="status"></p></div>
+        <p class="mut sm">The AI fills the box from the page images and the text is cut into parts; staff check it against the pages. Use Claude here only for synthetic or approved, de-identified pages.</p></div>
+      <div class="card"><h2>2 · Check the parts</h2><p class="mut sm">The model grades each rubric part on its own, so the text is cut into P1–P8 at the report's headings when you save it (typed or read automatically). Fix a part here if text landed in the wrong place.</p>
+        ${s.transcript?`<p class="${heads.length<4?"err":"mut"} sm">Headings found: ${heads.length} of 8${heads.length<4?". Most text may have landed in P1: move it to the right part below, or add headings such as “Present illness”, “Investigation”, “Disposition”.":"."}</p>`:""}
+        ${partBoxes}<div class="row" style="margin-top:8px"><button class="ghost" id="saveparts" ${can("text")?"":"disabled"}>Save parts</button></div></div>
+      <div class="card"><h2>3 · Model proposal</h2>${askBtn}<p class="mut sm">Model now: ${esc(MODELS[S.model].name)}${s.proposal&&s.proposal.modelKey&&s.proposal.modelKey!==S.model?` · changed since this proposal (made with ${esc(MODELS[s.proposal.modelKey].name)})`:""}</p></div></div></div>
+    <form class="card" id="gf"><h2>4 · Your levels</h2><p class="note">The AI level is a proposal. Choose every level yourself; there is no approve-all.${can("grade")?"":" Your role cannot save levels."}</p>
+      <table class="stack"><thead><tr><th style="width:30%">Criterion</th><th style="width:36%">AI proposal</th><th>Your level</th></tr></thead><tbody>${rows}</tbody></table>
+      <p id="gerr" class="err" role="alert"></p><div class="row">${can("grade")?`<button>Save my grades</button>`:""}
+      ${s.status==="graded"&&can("release")?`<button type="button" class="ghost" id="rel">${s.released?"Hide from student":"Release grade to student"}</button>`:""}
+      ${s.dec&&can("pdf")?`<button type="button" class="ghost" id="pdf">Download grade report (PDF)</button>`:""}
+      ${s.dec?`<span class="total">Total ${total(s.dec)} / 100</span>`:""}<span id="pm" class="mut sm"></span></div></form>`;
+  drawSamples(s);
+  $("#back").onclick=()=>{S.open=null;S.msg="";render();};
+  const readParts=()=>PP.forEach(p=>s.parts[p]=$("#p_"+p).value);
+  $("#save").onclick=()=>{s.transcript=$("#tx").value;s.parts=splitReport(s.transcript);s.source="typed by "+S.user.name;if(s.status==="submitted")s.status="read";s.proposal=null;log(S.user.name,"text",s.id);S.msg="Text saved and cut into parts. Check step 2.";detail(s);};
+  $("#rdr").onchange=e=>{S.reader=e.target.value;};
+  $("#read").onclick=()=>readPages(s);
+  $("#saveparts").onclick=()=>{readParts();s.proposal=null;log(S.user.name,"parts",s.id);S.msg="Parts saved.";detail(s);};
+  if($("#ask"))$("#ask").onclick=()=>{readParts();s.proposal=grade(s.transcript,s.parts);s.proposal.modelKey=S.model;if(s.status!=="graded")s.status="proposed";log(S.user.name,"proposal",s.id);S.msg="Proposal ready. Decide each criterion.";detail(s);};
+  document.querySelectorAll(".lvl select").forEach(el=>{const m=()=>el.classList.toggle("changed",el.dataset.ai!==""&&el.value!==""&&el.value!==el.dataset.ai);el.onchange=m;m();});
+  $("#gf").addEventListener("submit",e=>{
+    e.preventDefault();if(!can("grade"))return;const miss=ALL.filter(p=>!$("#l_"+p).value);
+    if(miss.length){$("#gerr").textContent="Choose a level for "+miss.join(", ")+".";return;}
+    const at=Date.now();s.dec=Object.fromEntries(ALL.map(p=>{const pr=prop&&s.parts[p]&&prop.parts[p];return [p,{ai:pr?pr.provisional_level:null,final:+$("#l_"+p).value,comment:$("#c_"+p).value.trim(),by:S.user.name,at,model:prop?MODELS.inhouse.name:""}];}));
+    s.status="graded";const n=ALL.filter(p=>s.dec[p].ai!=null&&s.dec[p].ai!==s.dec[p].final).length;log(S.user.name,"decided",s.id,n+" changed");
+    S.msg=`Grades saved. ${n} AI level${n===1?"":"s"} changed.`;detail(s);
+  });
+  if($("#rel"))$("#rel").onclick=()=>{s.released=!s.released;log(S.user.name,s.released?"release":"unrelease",s.id);S.msg=s.released?"Released: the student can now see the grade.":"Hidden from the student.";detail(s);};
+  if($("#pdf"))$("#pdf").onclick=()=>pdf([s],"#pm",s.student);
+}
+
+// ------------------------------------------------ reading handwriting
+let readCtl=null;
+async function pageBlobs(s){const out=[];for(const f of s.files){
+  if(f.kind==="sample"){const cv=document.querySelector(`canvas[data-sample="${s.files.indexOf(f)}"]`);if(cv)out.push(await new Promise(r=>cv.toBlob(r,"image/jpeg",0.9)));}
+  else if(f.kind==="img")out.push(await (await fetch(f.url)).blob());}return out;}
+async function readPages(s){
+  const m=$("#rmsg"),say=t=>m.textContent=t;
+  if(S.reader!=="claude"){const l=S.llms.find(x=>x.id===S.reader);
+    say(!l||!l.url?"This connection is not set up yet: the course coordinator adds its address and model under LLM connections.":
+      `In the real system the university server sends the pages to ${l.url} (model ${l.model}). This demo page cannot reach outside servers.`);return;}
+  if(s.files.some(f=>f.kind==="pdf")){say("The demo reads photos only. The real system turns PDF pages into images first.");return;}
+  const sample=window.claude&&window.claude.use?await window.claude.use("sample"):null;
+  if(!sample){say("Claude is not available in this view.");return;}
+  const lim=await sample.limits().catch(()=>null);
+  if(!lim||!lim.images){say("This view cannot send images to Claude.");return;}
+  const blobs=(await pageBlobs(s)).slice(0,lim.images.maxCount);
+  readCtl=new AbortController();$("#stopread").hidden=false;$("#stopread").onclick=()=>readCtl.abort();$("#read").disabled=true;
+  say("Reading the pages… (Thinking)");
+  try{const {text,truncated}=await sample(READ_PROMPT,{images:blobs,signal:readCtl.signal,cache:false,onText:({text})=>{$("#tx").value=text;say("Reading the pages…");}});
+    s.transcript=text;s.parts=splitReport(text);s.source="read by Claude, not yet checked";if(s.status==="submitted")s.status="read";s.proposal=null;
+    log(S.user.name,"auto_read",s.id,"claude");S.msg=(truncated?"Reading stopped early; check the end. ":"")+"Text read by Claude and cut into parts. Check it against the pages before grading.";detail(s);
+  }catch(e){if(e.text)$("#tx").value=e.text;$("#read").disabled=false;$("#stopread").hidden=true;
+    say(e.code==="cancelled"?"Stopped.":e.code==="not_granted"?"Claude was not allowed for this page.":e.code==="rate_limited"?"Too many requests; try again later.":"Could not read the pages"+(e.code?` (${e.code})`:"")+".");}
+}
+
+// ------------------------------------------------ LLM connections (coordinator)
+function llmCard(){return `<div class="card"><h2>LLM connections</h2><p class="mut sm">Add the LLMs the system may use: the university's own server, or an outside service once PDPA and ethics have approved it. The university server makes the calls; keys stay on the server, never in the browser.</p>
+  ${S.llms.map(l=>`<details class="llm" ${l.url?"":"open"}><summary>${esc(l.name)} <span class="mut sm">· ${esc(l.kind)}${l.url?"":" · not set up"}</span></summary>
+    <div class="grid2"><div><label for="n_${l.id}">Name</label><input id="n_${l.id}" value="${esc(l.name)}"></div>
+    <div><label for="k_${l.id}">Where it runs</label><select id="k_${l.id}">${["University server (on-premise)","Outside service (approved)"].map(k=>`<option ${l.kind===k?"selected":""}>${k}</option>`).join("")}</select></div>
+    <div><label for="u_${l.id}">Address (OpenAI-compatible URL)</label><input id="u_${l.id}" value="${esc(l.url)}" placeholder="https://llm.example.ac.th/v1"></div>
+    <div><label for="m_${l.id}">Model name</label><input id="m_${l.id}" value="${esc(l.model)}" placeholder="vision model name"></div>
+    <div><label for="a_${l.id}">API key</label><input id="a_${l.id}" type="password" placeholder="kept on the server only" autocomplete="off"></div>
+    <div><span class="lab">Use for</span><label class="check"><input type="checkbox" id="r_${l.id}" ${l.read?"checked":""}>reading handwriting</label><label class="check"><input type="checkbox" id="f_${l.id}" ${l.find?"checked":""}>finding concepts for the grader</label></div></div>
+    <label class="check"><input type="checkbox" id="p_${l.id}" ${l.approved?"checked":""}>Approved for these reports (de-identified; PDPA and ethics)</label>
+    <div class="row"><button type="button" class="ghost" data-savellm="${l.id}">Save</button><button type="button" class="ghost" data-testllm="${l.id}">Test connection</button><button type="button" class="link" data-delllm="${l.id}">Remove</button><span id="lm_${l.id}" class="mut sm"></span></div></details>`).join("")}
+  <button type="button" class="ghost" id="addllm">Add an LLM</button></div>`;}
+function bindLlm(){
+  document.querySelectorAll("[data-savellm]").forEach(b=>b.onclick=()=>{const l=S.llms.find(x=>x.id===b.dataset.savellm),v=k=>$(`#${k}_${l.id}`);
+    Object.assign(l,{name:v("n").value.trim()||"LLM",kind:v("k").value,url:v("u").value.trim(),model:v("m").value.trim(),read:v("r").checked,find:v("f").checked,approved:v("p").checked});
+    if(v("a").value)v("a").value="";log(S.user.name,"llm_saved",null,l.name);render();});
+  document.querySelectorAll("[data-testllm]").forEach(b=>b.onclick=()=>{$("#lm_"+b.dataset.testllm).textContent="The real system tests this from the university server; this demo page cannot reach outside servers.";});
+  document.querySelectorAll("[data-delllm]").forEach(b=>b.onclick=()=>{S.llms=S.llms.filter(x=>x.id!==b.dataset.delllm);if(S.reader===b.dataset.delllm)S.reader="claude";render();});
+  if($("#addllm"))$("#addllm").onclick=()=>{S.llms.push({id:"l"+Date.now(),name:"New LLM",kind:"Outside service (approved)",url:"",model:"",read:true,find:false,approved:false});render();};
+}
+
+// ------------------------------------------------ settings page (linked from Staff, not in the top bar)
+function settings(){
+  if(!S.user)return signin();
+  $("#app").innerHTML=`<p><a href="#lecturer">← Submissions</a></p><h1>${can("model")?"Model and LLM settings":"About the grading model"}</h1>
+    ${can("model")?modelCard()+llmCard():`<div class="card">${aboutModel()}</div>`}`;
+  bindLlm();
+  document.querySelectorAll("input[name=mdl]").forEach(r=>r.onchange=()=>{S.model=r.value;log(S.user.name,"model",null,r.value);render();});
+}
+
+// ------------------------------------------------ the model (coordinator chooses; others can read)
+function aboutModel(){const km=D.KM;return `<ul class="sm"><li><b>Built in-house</b> from the chest-pain clinical reasoning knowledge map ${esc(km.map_version)}: ${km.nodes.length} items a good report shows, across the 8 rubric parts.</li>
+  <li>Finds the items with hand-written word patterns, with a check for negation; checks 6 safety rules (for example, a normal first ECG does not exclude ACS).</li>
+  <li>Turns what is missing or wrong into a proposed level per part. It is rule-based: it does not learn from data. Draft; the map still needs checking by the doctor-lecturers.</li>
+  <li>It cannot read handwriting, judge wrong or irrelevant content, or grade cases other than chest pain. Language skill (P9) is graded by lecturers only.</li></ul>`;}
+function modelCard(){return `<div class="card"><h2>Grading model for the course</h2>${Object.entries(MODELS).map(([k,m])=>`<label class="check"><input type="radio" name="mdl" value="${k}" ${S.model===k?"checked":""} ${k==="llm"&&!S.llms.some(l=>l.find&&l.url&&l.approved)?"disabled":""}><span><b>${esc(m.name)}</b><br><span class="mut sm">${esc(m.what)}</span></span></label>`).join("")}
+  <p class="mut sm">The LLM-assisted grader needs an approved LLM connection used for finding concepts. A change applies to new proposals and is logged; each proposal keeps the name of the model that made it.</p><details><summary>About the in-house model</summary>${aboutModel()}</details></div>`;}
+
+// ------------------------------------------------ PDF
+// The page is drawn on a canvas with the browser's own text shaping (Thai tone marks stay right), then placed in an A4 PDF.
+const seg=typeof Intl!=="undefined"&&Intl.Segmenter?new Intl.Segmenter("th",{granularity:"word"}):null;
+function wrap(g,text,w){const out=[];for(const para of String(text).split("\n")){let line="";
+  const toks=seg?[...seg.segment(para)].map(x=>x.segment):para.split(/(\s+)/);
+  for(const tk of toks){const t=line+tk;if(g.measureText(t).width>w&&line.trim()){out.push(line.trimEnd());line=tk.trimStart();}else line=t;}
+  out.push(line);}return out;}
+function pageCanvas(s,pageNo){const c=document.createElement("canvas");c.width=1240;c.height=1754;const g=c.getContext("2d");
+  g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);return [c,g];}
+async function pdf(list,msgSel,sid){
+  const msg=$(msgSel);const say=t=>{if(msg)msg.textContent=t;};
+  try{
+    const dl=window.claude&&window.claude.use?await window.claude.use("downloads"):null;
+    await Promise.all(["400 20px Sarabun","700 20px Sarabun"].map(f=>document.fonts.load(f))).catch(()=>{});
+    const FF="Sarabun, 'Source Sans 3', sans-serif",L=100,R=1140,pages=[];let c,g,y;
+    const font=(sz,b)=>g.font=`${b?700:400} ${sz}px ${FF}`;
+    const txt=(x,yy,s_,sz=22,b=false,col="#2E2622")=>{font(sz,b);g.fillStyle=col;g.fillText(s_,x,yy);};
+    const newPage=()=>{[c,g]=pageCanvas();pages.push(c);g.fillStyle="#172231";g.fillRect(0,0,1240,84);txt(L,54,"326501 Emergency Medicine · Case report results",26,true,"#fff");y=150;};
+    const rule=()=>{g.strokeStyle="#E3DBD3";g.lineWidth=2;g.beginPath();g.moveTo(L,y-26);g.lineTo(R,y-26);g.stroke();};
+    const table=(cols,heads,rows)=>{const hd=()=>{g.fillStyle="#F1EDE9";g.fillRect(L,y-30,R-L,44);heads.forEach((h,i)=>txt(cols[i][0]+8,y,h,20,true));y+=46;};hd();
+      for(const r of rows){font(20,false);const cells=r.map((v,i)=>wrap(g,v.t,cols[i][1]-16));const h=Math.max(...cells.map(x=>x.length))*29+16;
+        if(y+h>1640){newPage();hd();font(20,false);}
+        cells.forEach((ls,i)=>ls.forEach((l,j)=>txt(cols[i][0]+8,y+j*29,l,20,!!r[i].b)));y+=h;rule();}};
+    // page 1: summary
+    newPage();txt(L,y,"Results",44,true);y+=50;
+    [["Submission code",sid],["Reports",String(list.length)],["Printed",fmt(Date.now())]].forEach(([k,v])=>{txt(L,y,k,22,true,"#76675d");txt(L+190,y,v,22);y+=34;});y+=24;
+    table([[L,250],[L+250,230],[L+480,420],[L+900,140]],["Case","Submitted","Graded by / with","Score"],
+      list.map(s=>[{t:CASE[s.cs].n+"\n"+s.receipt},{t:fmt(s.created)},{t:gradedWith(s)},{t:total(s.dec)+" / 100",b:1}]));
+    // one page per report
+    for(const s of list){newPage();txt(L,y,`${CASE[s.cs].n} · ${s.receipt}`,34,true);y+=44;
+      txt(L,y,`Submitted ${fmt(s.created)} · graded by ${gradedWith(s)}`,20,false,"#76675d");y+=48;
+      table([[L,470],[L+470,230],[L+700,R-L-700]],["Criterion","Level","Comment"],
+        ALL.map(p=>[{t:`${p} ${TITLE[p]} (weight ${W[p]})`},{t:`${s.dec[p].final} · ${LN(s.dec[p].final)}`,b:1},{t:s.dec[p].comment||"–"}]));
+      y+=14;txt(L,y,`Total ${total(s.dec)} / 100`,30,true);y+=46;
+      const n=ALL.filter(p=>s.dec[p].ai!=null&&s.dec[p].ai!==s.dec[p].final).length;
+      font(19,false);g.fillStyle="#76675d";
+      wrap(g,(s.dec.P1.model?`A grading model (${s.dec.P1.model}, built in-house at CAMT) proposed levels; the lecturer changed ${n} of them. `:"No grading model was used. ")+
+        "Every level was decided by a lecturer. To appeal, contact the course coordinator with the receipt code.",R-L).forEach(l=>{g.fillText(l,L,y);y+=28;});}
+    pages.forEach((pc,i)=>{const gg=pc.getContext("2d");gg.font=`400 18px ${FF}`;gg.fillStyle="#76675d";gg.fillText(`Demo document, not an official grade · page ${i+1} of ${pages.length}`,L,1710);});
+    const doc=new window.jspdf.jsPDF({unit:"mm",format:"a4"});
+    pages.forEach((pc,i)=>{if(i)doc.addPage();doc.addImage(pc.toDataURL("image/jpeg",0.92),"JPEG",0,0,210,297);});
+    const out=doc.output("arraybuffer"),name=list.length===1?`results_${sid}_${list[0].receipt}.pdf`:`results_${sid}.pdf`;
+    if(!dl){say("Saving files is not available in this view.");window.__lastPdf=out;return;}
+    await dl.save({filename:name,data:out});say("PDF saved.");log(S.user?S.user.name:"code:"+sid,"pdf",sid);
+  }catch(e){say(e&&e.code==="declined"?"Not saved.":"Could not make the PDF"+(e&&e.code?` (${e.code})`:"")+".");}
+}
+function drawSamples(s){
+  document.querySelectorAll("canvas[data-sample]").forEach(cv=>{
+    const text=s.files[+cv.dataset.sample].text,g=cv.getContext("2d");
+    const paint=()=>{g.fillStyle="#fffdf7";g.fillRect(0,0,cv.width,cv.height);g.strokeStyle="#d8e3f0";g.lineWidth=1;
+      for(let y=70;y<cv.height;y+=34){g.beginPath();g.moveTo(30,y);g.lineTo(cv.width-30,y);g.stroke();}
+      g.fillStyle="#1f3b6e";g.font="26px Caveat, cursive";let y=64;
+      for(const para of text.split("\n")){if(!para.trim()){y+=14;continue;}let line="";
+        for(const w of para.split(" ")){const t=line?line+" "+w:w;if(g.measureText(t).width>cv.width-80){g.fillText(line,40,y);y+=34;line=w;}else line=t;}
+        g.fillText(line,40,y);y+=34;if(y>cv.height-20)break;}};
+    paint();document.fonts.load("26px Caveat").then(paint).catch(()=>{});
+  });
+}
+render();
+}
+</script>
+</body></html>

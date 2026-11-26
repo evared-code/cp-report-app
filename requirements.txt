@@ -1,0 +1,6 @@
+fastapi>=0.110
+uvicorn>=0.29
+httpx
+python-multipart
+pypdfium2   # only for an LLM reader (PDF pages to images)
+pytest
