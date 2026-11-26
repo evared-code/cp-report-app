@@ -161,6 +161,20 @@ create policy p2 on public.submissions for update using (public.staff_role() is 
 revoke update on public.submissions from authenticated, anon;
 grant update (transcript, transcript_source, parts, status) on public.submissions to authenticated;
 
+-- Only lecturers and the coordinator may mark a report graded or take it back out of graded.
+-- (TAs may still move it to 'read' or 'proposed'.) Server functions (service_role) are not affected.
+create or replace function public.guard_graded_status() returns trigger language plpgsql as $$
+begin
+  if current_user = 'authenticated' and new.status is distinct from old.status
+     and (new.status = 'graded' or old.status = 'graded')
+     and coalesce(public.staff_role(), '') not in ('lecturer','coordinator') then
+    raise exception 'Only lecturers can mark a report graded.';
+  end if;
+  return new;
+end $$;
+drop trigger if exists guard_graded_status on public.submissions;
+create trigger guard_graded_status before update on public.submissions for each row execute function public.guard_graded_status();
+
 drop policy if exists p on public.pages;
 create policy p on public.pages for select using (public.staff_role() is not null);
 

@@ -18,6 +18,8 @@ const total = lv => Math.round(ALL.reduce((a, p) => a + W[p] * (lv[p] ? lv[p].fi
 const R = { ALL, TITLE, W, LN, fmt, total };
 const S = { user: null, open: null, msg: "" };
 const can = a => S.user && CAN[S.user.role].includes(a);
+const tabs = cur => `<nav class="tabs" aria-label="Staff pages">${[["staff", "Submissions"], ["settings", can("settings") ? "Settings" : "About the graders"], ["mykeys", "My LLM keys"], ...(can("settings") ? [["training", "Training data"]] : [])]
+  .map(([h, t]) => `<a href="#${h}" class="${h === cur ? "on" : ""}" ${h === cur ? 'aria-current="page"' : ""}>${t}</a>`).join("")}</nav>`;
 
 if (!CFG.supabaseUrl || !KEY) {
   $("#app").innerHTML = `<h1>Not set up yet</h1><div class="card narrow"><p>Put your Supabase project URL and publishable key in <code>config.js</code>. See DEPLOY.md.</p></div>`;
@@ -159,8 +161,8 @@ async function staff() {
     const [subs, decs, gset] = await Promise.all([q(sb.from("submissions").select("id,report_no,code,case_type,created_at,status,released,purpose").order("created_at", { ascending: false })),
       q(sb.from("decisions").select("ai_level,final_level").not("ai_level", "is", null)), graderSetup()]);
     const ch = decs.filter(d => d.ai_level !== d.final_level).length, ag = gset.graders.find(g => g.key === gset.active);
-    $("#app").innerHTML = `<div class="row between"><div><h1>Submissions</h1><p class="mut">${esc(S.user.name)} · ${esc(S.user.role)} · <button class="link" id="out">sign out</button></p></div>
-      <div class="mut sm right">Grader: <b>${esc(gset.active === "off" ? "off" : ag ? ag.name : gset.active)}</b><br><a href="#settings">${can("settings") ? "Grader, LLM and staff settings" : "About the graders"} →</a><br><a href="#mykeys">My LLM keys →</a>${can("settings") ? `<br><a href="#training">Training data for ML graders →</a>` : ""}</div></div>
+    $("#app").innerHTML = `${tabs("staff")}<div class="row between"><div><h1>Submissions</h1><p class="mut">${esc(S.user.name)} · ${esc(S.user.role)} · <button class="link" id="out">sign out</button></p></div>
+      <div class="mut sm right">Grader: <b>${esc(gset.active === "off" ? "off" : ag ? ag.name : gset.active)}</b></div></div>
       <div class="stats"><div class="card"><div class="stat">${subs.filter(s => s.purpose !== "training").length}</div><div class="mut sm">student reports${subs.some(s => s.purpose === "training") ? ` · ${subs.filter(s => s.purpose === "training").length} training` : ""}</div></div>
       <div class="card"><div class="stat">${subs.filter(s => s.status === "graded").length}</div><div class="mut sm">graded</div></div>
       <div class="card"><div class="stat">${decs.length ? Math.round(ch / decs.length * 100) + "%" : "–"}</div><div class="mut sm">AI levels changed by lecturers${decs.length ? ` (${ch} of ${decs.length})` : ""}</div></div></div>
@@ -310,14 +312,14 @@ async function sha12(txt) { const b = await crypto.subtle.digest("SHA-256", new 
 function saveFile(name, txt, type) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], { type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
 async function training() {
   if (!(await needStaff())) return;
-  if (!can("settings")) { $("#app").innerHTML = `<p><a href="#staff">← Submissions</a></p><p class="err">Only the course coordinator manages training data.</p>`; return; }
+  if (!can("settings")) { $("#app").innerHTML = `${tabs("training")}<p class="err">Only the course coordinator manages training data.</p>`; return; }
   $("#app").innerHTML = `<p class="mut">Loading…</p>`;
   const [subs, st] = await Promise.all([q(sb.from("submissions").select("id,report_no,case_type,created_at,status,purpose,train_consent,split,source_note,parts").order("created_at")), q(sb.from("settings").select("*"))]);
   const lockedAt = (st.find(r => r.key === "split_locked_at") || {}).value || "";
   const pool = subs.filter(s => s.train_consent), sel = S.tcase || "chest_pain";
   const ready = pool.filter(s => s.case_type === sel && s.status === "graded" && s.split);
   const n = k => ready.filter(s => s.split === k).length;
-  $("#app").innerHTML = `<p><a href="#staff">← Submissions</a></p><h1>Training data for ML graders</h1><p id="tmsg" class="flash" role="status">${esc(S.msg || "")}</p>
+  $("#app").innerHTML = `${tabs("training")}<h1>Training data for ML graders</h1><p id="tmsg" class="flash" role="status">${esc(S.msg || "")}</p>
   <div class="card"><h2>What goes into training</h2><ul class="sm"><li>Reports whose text has been checked and cut into parts, and that a lecturer has graded. One CSV row per part P1–P8: <code>report_id, case_type, part, text, level</code>, the format <b>cp-grader-ml</b> trains on.</li>
     <li>Only reports with consent for training: past reports you add here (you confirm consent or ethics approval), and student submissions where the student ticked the optional box.</li>
     <li>The test set is chosen and <b>locked before any training</b>. After the lock no report changes side and no report joins the test set. Never tune a model on the test set.</li></ul></div>
@@ -388,7 +390,7 @@ async function mykeys() {
   $("#app").innerHTML = `<p class="mut">Loading…</p>`;
   const [llms, mine] = await Promise.all([q(sb.from("llm_connections").select("id,name,where_runs,model,url,use_read,approved,shared_key_last4").order("name")), q(sb.from("llm_keys").select("connection_id,last4,updated_at"))]);
   const ok = llms.filter(l => l.approved && l.use_read);
-  $("#app").innerHTML = `<p><a href="#staff">← Submissions</a></p><h1>My LLM keys</h1><p id="kmsg" class="flash" role="status">${esc(S.msg || "")}</p>
+  $("#app").innerHTML = `${tabs("mykeys")}<h1>My LLM keys</h1><p id="kmsg" class="flash" role="status">${esc(S.msg || "")}</p>
   <div class="card"><p class="sm">Use your own API key with an LLM the course coordinator has approved. When you press <b>Read handwriting</b>, the app uses your key first, then the shared key if the coordinator set one.</p>
     <ul class="sm"><li>Your key is kept encrypted in Supabase Vault. After saving, only its last 4 characters are shown; nobody, including you and the coordinator, can read it back in the app.</li>
     <li>Calls made with your key are charged to your account with that provider.</li>
@@ -411,7 +413,7 @@ async function settings() {
   const co = can("settings");
   const [gset, llms, staffRows] = await Promise.all([graderSetup(), q(sb.from("llm_connections").select("*").order("name")), co ? q(sb.from("staff").select("*").order("role")) : Promise.resolve([])]);
   const dis = co ? "" : "disabled";
-  $("#app").innerHTML = `<p><a href="#staff">← Submissions</a></p><h1>${co ? "Grader, LLM and staff settings" : "About the graders"}</h1><p id="smsg" class="flash" role="status"></p>
+  $("#app").innerHTML = `${tabs("settings")}<h1>${co ? "Grader, LLM and staff settings" : "About the graders"}</h1><p id="smsg" class="flash" role="status"></p>
   <div class="card"><h2>Grader used for proposals</h2>
     ${gset.graders.map(g => `<label class="check"><input type="radio" name="act" value="${esc(g.key)}" ${gset.active === g.key ? "checked" : ""} ${g.enabled ? "" : "disabled"} ${dis}><span><b>${esc(g.name)}</b> <span class="pill">${esc(g.kind.replace("_", "-"))}</span>${g.enabled ? "" : " <span class='pill'>disabled</span>"}<br><span class="mut sm">${esc(g.note || (g.url ? "Service at " + g.url : ""))}</span></span></label>`).join("")}
     <label class="check"><input type="radio" name="act" value="off" ${gset.active === "off" ? "checked" : ""} ${dis}><span><b>Off</b><br><span class="mut sm">No proposals; lecturers grade everything (stop button).</span></span></label>
