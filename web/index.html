@@ -21,6 +21,16 @@ nav a.on{background:#2b3a50;color:#fff}
 .demo{background:var(--tint);padding:8px max(4vw,16px);font-size:14px}
 main{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 64px}
 main.slim{max-width:760px}main.slim .narrow{max-width:none}main.slim .mid{max-width:none}
+main.wide2{max-width:1240px}   /* same edges as the header */
+.split2{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;align-items:start}
+.split2>.card{margin:0}.side{display:grid;gap:16px}.side .card{margin:0;background:var(--soft)}
+.side h2{font-size:18px;margin:0 0 10px}
+.steps{list-style:none;counter-reset:st;margin:0;padding:0;display:grid;gap:12px}
+.steps li{counter-increment:st;display:grid;grid-template-columns:30px minmax(0,1fr);column-gap:10px;font-size:15px;line-height:1.4}
+.steps li::before{content:counter(st);grid-row:span 2;width:26px;height:26px;border-radius:50%;background:var(--br);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
+.steps li span{color:var(--mut)}
+.tips{margin:0 0 8px;padding-left:18px}
+@media(max-width:860px){.split2{grid-template-columns:minmax(0,1fr)}}
 h1{font-size:32px;line-height:1.1;margin:0 0 6px}
 h2{font-size:22px;margin:0 0 10px}
 .mut{color:var(--mut)}.sm{font-size:14px}

@@ -31,6 +31,7 @@ const logEv = (action, submission_id = null, detail = null) => sb.from("events")
 function render() {
   const v = (location.hash || "#student").slice(1).split("?")[0];
   document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + (["settings", "training", "mykeys"].includes(v) ? "staff" : v)));
+  $("#app").classList.remove("wide2");
   $("#app").classList.toggle("slim", !["staff", "settings", "training"].includes(v));   // one-column pages sit centred
   ({ student, status, staff, settings, training, mykeys }[v] || student)();
 }
@@ -38,8 +39,10 @@ window.addEventListener("hashchange", () => { S.open = S.goto || null; S.msg = S
 
 // ============================================================ students
 function student() {
+  $("#app").classList.remove("slim"); $("#app").classList.add("wide2");
   $("#app").innerHTML = `<h1>Submit your case report</h1><p class="mut">326501 Emergency Medicine · English only</p>
-  <form class="card narrow" id="up">
+  <div class="split2">
+  <form class="card" id="up">
     <label for="sid">Your submission code</label><input id="sid" autocomplete="off" placeholder="the code the course gave you">
     <p class="mut sm">Not your name or student ID. Use the same code for every report so you can see all your results.</p>
     <label for="case">Case (chief complaint)</label><select id="case">${CASES.map(([id, n]) => `<option value="${id}">${n}</option>`).join("")}</select>
@@ -48,7 +51,17 @@ function student() {
     <p class="note">Do not write the patient's name or hospital number (HN) on the report.</p>
     <label class="check"><input type="checkbox" id="ack">I understand that a grading model may propose levels for my report, and that a lecturer decides every level.</label>
     <label class="check"><input type="checkbox" id="tcons"><span>Optional: my report, without any names, may also be used to train and test grading models for this course. <span class="mut sm">Saying no changes nothing about your grade.</span></span></label>
-    <p id="uerr" class="err" role="alert"></p><button id="ub">Submit</button></form>`;
+    <p id="uerr" class="err" role="alert"></p><button id="ub">Submit</button></form>
+  <aside class="side">
+    <div class="card"><h2>How it works</h2><ol class="steps">
+      <li><b>Write by hand</b><span>in English. No patient name or hospital number.</span></li>
+      <li><b>Photograph each page</b><span>in order, one page per photo.</span></li>
+      <li><b>Upload here</b><span>with your submission code.</span></li>
+      <li><b>A lecturer grades it</b><span>A grading model may propose levels; the lecturer decides every level.</span></li>
+      <li><b>Check Status</b><span>with the same code once grades are released.</span></li></ol></div>
+    <div class="card"><h2>Good photos</h2><ul class="sm tips"><li>Page flat, in daylight, no shadow.</li><li>Whole page in the frame, text upright.</li><li>Check it is readable before you upload.</li></ul>
+      <p class="sm mut">Keep your submission code. It is the only way to see your results.</p></div>
+  </aside></div>`;
   $("#up").addEventListener("submit", async e => {
     e.preventDefault(); const code = $("#sid").value.trim().toUpperCase(), fl = [...$("#files").files], cs = $("#case").value;
     const bad = !/^[A-Z0-9-]{4,20}$/.test(code) ? "Enter your submission code (4 to 20 letters, digits or -)." : !fl.length || fl.length > 10 ? "Choose 1 to 10 files." :
@@ -65,6 +78,7 @@ function student() {
         pages.push({ path, type: f.type }); $("#uerr").textContent = `Uploaded ${i + 1} of ${fl.length}…`;
       }
       const no = await q(sb.rpc("submit_report", { p_id: id, p_code: code, p_case: cs, p_pages: pages, p_train_consent: $("#tcons").checked }));
+      $("#app").classList.remove("wide2"); $("#app").classList.add("slim");
       $("#app").innerHTML = `<h1>Report received</h1><div class="card narrow"><p>${fl.length} file(s) received · ${esc(CASE[cs])}.</p>
         <p>Report number</p><p class="code">${esc(no)}</p><p class="mut sm">Your submission code: ${esc(code)}</p>
         <div class="row"><a class="btn" href="#status">Check status</a><button class="ghost" type="button" id="again">Submit another</button></div></div>`;
